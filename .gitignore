@@ -1,0 +1,28 @@
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Artefatos derivados de ingestão e mídia
+build/
+
+# Resultados locais de avaliação
+eval/results/*
+!eval/results/.gitkeep
+
+# Frontend Vue
+web/node_modules/
+web/dist/
+web/.vite/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
