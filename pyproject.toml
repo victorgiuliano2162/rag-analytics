@@ -1,0 +1,65 @@
+[project]
+name = "rag-analytics"
+version = "0.1.0"
+description = "Plataforma RAG multi-projeto com controle de acesso por perfil e dashboard de analytics"
+readme = "00-visao-geral.md"
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography>=44.0.0",
+    "fastapi>=0.115.0",
+    "google-genai>=1.5.0",
+    "httpx>=0.28.0",
+    "markdown-it-py>=3.0.0",
+    "numpy>=2.1.0",
+    "pgvector>=0.3.6",
+    "psycopg[binary,pool]>=3.2.0",
+    "pwdlib[bcrypt]>=0.2.1",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "pypandoc-binary>=1.14",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "typer>=0.15.0",
+    "uvicorn[standard]>=0.34.0",
+]
+
+[project.optional-dependencies]
+cloud = [
+    "boto3>=1.35.0",
+    "google-cloud-storage>=2.19.0",
+]
+
+[project.scripts]
+rag = "rag.cli:app"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.390",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.9.0",
+    "types-pyyaml>=6.0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rag"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+pythonVersion = "3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ANN"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
