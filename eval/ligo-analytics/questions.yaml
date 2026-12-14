@@ -1,0 +1,617 @@
+# Conjunto Sintético de Avaliação — Ligo Analytics (50 perguntas)
+# Fontes de referência:
+#   - manual-usuario-v1 (visibility: public)  -> ~/projects/analytics/Manual do Usuário - Ligo Analytics (LIGO).pdf
+#   - manual-usuario-v2 (visibility: internal) -> ~/projects/analytics/docs-ai/manual-usuario/Manual-do-Usuario-Ligo-Analytics-v2.pdf
+#
+# Compatível com: uv run rag eval retrieval --project ligo-analytics [--include-blind]
+
+# ============================================================================
+# PERSONA: CLIENTE (Fluxos, telas, menus e uso operacional — Manual v1 public)
+# ============================================================================
+
+- id: cli_001
+  question: "Como faco para criar uma nova monitoria manual de um atendimento de chat?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "1. Criação de Monitorias Manuais"
+  reference_answer: "Selecione o subprojeto, abra a aba Monitorias, clique em + Nova Monitoria, escolha Tipo Humana, clique em Atribuir a mim, marque a origem (Interno, OMNI ou CRM), filtre em Atendimentos (Tipo Chat, Agente, Data início/fim, Serviço, Tabulação/Status), clique em Pesquisar, clique sobre o arquivo do atendimento desejado, clique em Criar, preencha o formulário e salve."
+
+- id: cli_002
+  question: "Qual a diferenca entre os status Monitoria Realizada, Monitoria Contestada e Monitoria Finalizada na Visao Geral?"
+  profile: cliente
+  type: factual
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "2. Criação de Monitorias Assistidas"
+  reference_answer: "Monitoria Realizada indica monitorias concluídas disponíveis para contestação/auditoria; Monitoria Contestada são monitorias revisadas pela operação/agente com discordância aguardando análise do responsável; Monitoria Finalizada são monitorias aceitas (sem contestações ou com contestações já analisadas) prontas para auditoria ou feedback."
+
+- id: cli_003
+  question: "Depois que a IA responde uma monitoria assistida, como eu contesto uma pergunta especifica com a qual nao concordo?"
+  profile: cliente
+  type: fluxo
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "2. Criação de Monitorias Assistidas"
+  reference_answer: "Clique no botão Contestar na monitoria avaliada pela IA; um ícone de caneta aparecerá em todas as respostas. Clique na caneta do item desejado, informe o motivo da contestação, clique em Salvar e, ao concluir todas as contestações, clique em Enviar no final da monitoria. O status mudará para Monitoria Contestada e o revisor verá um ícone de exclamação nos itens contestados pelo botão Revisar."
+
+- id: cli_004
+  question: "Quero baixar uma planilha Excel com todas as monitorias e as respostas detalhadas de cada pergunta. Qual opcao devo marcar na exportacao CSV?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "3. Extração de Todas as Monitorias (CSV)"
+  reference_answer: "Na aba Monitorias, aplique os filtros desejados, clique em Exportar, escolha CSV e, na janela Opções de exportação CSV, marque 'Todas as colunas' (a opção 'Colunas selecionadas' exporta apenas a lista visível sem os detalhes das respostas)."
+
+- id: cli_005
+  question: "Onde clico para salvar o relatorio em PDF de uma unica monitoria?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "4. Extração de Uma Monitoria Individual (PDF)"
+  reference_answer: "Na aba Monitorias, clique no ID da monitoria desejada para abrir os detalhes, role até o final da página e clique na opção PDF para baixar o arquivo."
+
+- id: cli_006
+  question: "Como configuro uma automacao para sortear atendimentos de voz por agente todos os dias e filtrar chamadas muito curtas?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "6. Automação das monitorias"
+  reference_answer: "Entre no projeto, vá em Configurações > Automações de monitorias > Nova automação. Selecione Tipo de Atendimento 'Voz', escolha o canal (ex.: Omni Voz ou CRM Voz), Modo 'Por agente', Frequência 'Diário', preencha os campos Tempo Mínimo e Máximo (em segundos) e clique em Criar."
+
+- id: cli_007
+  question: "Se uma automacao agendada deu erro durante a madrugada, como faco para rodar ela de novo sem recriar a regra?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "7. Reprocessamento da Automação de Monitorias"
+  reference_answer: "Vá em Configurações > Automações de monitoria, clique em Editar na automação desejada, role até a seção 'Automações agendadas', localize a linha com falha e clique no botão azul 'reexecutar' na coluna Ações, confirmando no pop-up."
+
+- id: cli_008
+  question: "Qual e a diferenca entre marcar uma resposta como Anuladora ou como N/A ao criar uma pergunta avaliativa para a IA?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "21. Criação de Perguntas Avaliativas para IA"
+  reference_answer: "Se a IA escolher uma resposta marcada como Anuladora, toda a monitoria é anulada e recebe nota ZERO. Se escolher uma resposta marcada como N/A, aquela pergunta não entra no cálculo da nota final da monitoria. Em ambos os casos é necessário informar um peso fictício no campo, mas o que prevalece é o checkbox."
+
+- id: cli_009
+  question: "Como adiciono um grafico novo no Dashboard da Visao Geral e como removo um widget que nao uso mais?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "10. Personalização do Dashboard"
+  reference_answer: "Na aba Visão Geral, clique no ícone de engrenagem no canto direito para ativar o modo de edição. Para adicionar, clique em + Adicionar widget, escolha Tipo, Nome e subtipo e clique em Adicionar. Para remover, clique no widget e arraste-o para fora da área do dashboard. Ao terminar, clique no ícone 'X' para salvar e sair."
+
+- id: cli_010
+  question: "No cadastro de usuarios feito pelo cliente, qual e a diferenca entre Funcionalidades e Grupos, e para que serve o Numero de Registro do Supervisor?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "11. Criação e Gerenciamento de Usuários (Cliente)"
+  reference_answer: "Funcionalidades definem o que o usuário faz (Operador, Qualidade, Monitor/Auditor), enquanto Grupos definem quais projetos e monitorias ele visualiza (criados pela equipe da Ligo). O Número de Registro do Supervisor define a hierarquia, permitindo que o supervisor visualize todas as monitorias dos usuários vinculados ao seu registro."
+
+- id: cli_011
+  question: "Quais formatos de arquivo posso enviar no carregamento externo em lote pela aba Atendimentos?"
+  profile: cliente
+  type: factual
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "12. Carregamento Externo de Atendimentos para Monitoramento"
+  reference_answer: "Os arquivos devem ser compactados em um arquivo .zip contendo textos nos formatos PDF ou TXT, ou áudios nos formatos MP3 ou WAV. Depois do upload (cerca de 1 minuto), eles ficam disponíveis em Nova Monitoria selecionando Origem do atendimento 'Interno'."
+
+- id: cli_012
+  question: "Quais sao os 4 passos recomendados para escrever um bom prompt de monitoria para a IA e qual cuidado devo ter com calculos de datas?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "13. Boas Práticas: Como Criar Prompts de Monitoria"
+  reference_answer: "Divida a instrução em 4 passos: (1) Objetivo (o que procurar), (2) o que garante SIM (acerto), (3) o que causa NÃO (erro) e (4) Neutralidade (quando não julgar). Para cálculos de datas, dê a regra numérica exata e garanta que o atendente fale/escreva explicitamente todas as datas completas (dia, mês e ano) no atendimento para evitar alucinação."
+
+- id: cli_013
+  question: "Como salvo um filtro personalizado na aba Monitorias e compartilho apenas com pessoas do perfil Qualidade?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "14. Filtros e Consultas Personalizadas nas Monitorias"
+  reference_answer: "Na aba Monitorias, configure colunas e filtros e clique em Aplicar. Depois clique em Salvar no canto superior direito, informe Nome e Descrição, em Visibilidade escolha 'Para os papéis' marcando o perfil Qualidade, e salve. O filtro ficará acessível pela seta azul no painel lateral de Consultas personalizadas."
+
+- id: cli_014
+  question: "Quando uma monitoria e reprovada na Auditoria e a equipe contesta, existe chance de treplica apos a Decisao final do auditor?"
+  profile: cliente
+  type: fluxo
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "15. Fluxo de Auditoria"
+  reference_answer: "Não. Após a contestação (clicando nos 3 pontos > Contestar), o auditor analisa e registra o parecer no campo 'Decisão final', o que encerra definitivamente o fluxo sem possibilidade de tréplica."
+
+- id: cli_015
+  question: "Por que o botao verde de Feedback nao aparece na minha monitoria? O que precisa acontecer antes e quais campos preciso preencher?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "16. Fluxo de Feedback"
+  reference_answer: "O botão verde de Feedback só aparece quando a monitoria está totalmente finalizada e aprovada. Ao abrir, é obrigatório preencher: Tipo de Resultado, Tipo de Ação, Ação, Observações, Pontos Positivos, Pontos a Desenvolver, Como e Situação, e clicar em Criar."
+
+- id: cli_016
+  question: "Preciso preencher manualmente os codigos do Omni e do Ligo ao cadastrar um novo agente em Configuracoes > Agentes?"
+  profile: cliente
+  type: factual
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "19. Cadastro e Configuração de Agentes"
+  reference_answer: "Não. Os campos Omni e Ligo são preenchidos automaticamente pelo sistema por match de identificação, desde que CPF, E-mail e Número de Registro do Agente estejam preenchidos corretamente."
+
+- id: cli_017
+  question: "Se um atendimento teve 3 operadores envolvidos e eu ativar o modo 'Gerar monitoria consolidadas e por agente', quantas monitorias serao faturadas?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "6. Automação das monitorias"
+      - doc: "manual-usuario-v1"
+        section_prefix: "22. Ativar e Visualizar transferências no atendimento"
+  reference_answer: "Serão faturadas 4 monitorias: 3 monitorias individuais (uma para cada operador, indexadas como Protocolo-0, Protocolo-1, Protocolo-2) mais 1 monitoria consolidada do atendimento completo (Múltiplos Agentes)."
+
+- id: cli_018
+  question: "Como testo um ajuste de instrucao da IA no formulario sem gastar faturamento e quantos testes posso fazer por dia?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "24. Testes no Formulário"
+  reference_answer: "Vá em Configurações > Formulário (ou aba Formulário), edite e salve a Instrução para IA da pergunta, clique no botão Testar abaixo de Nova pergunta e escolha uma monitoria já realizada no pop-up. São permitidos até 5 testes por dia sem cobrança no faturamento."
+
+- id: cli_019
+  question: "Se eu configurar Monitorias Inconclusivas com 50% em um formulario de 9 perguntas avaliativas, quantas respostas 'Nao Avaliar' tornam a monitoria inconclusiva?"
+  profile: cliente
+  type: factual
+  difficulty: hard
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "25. Configuração de Notas Inconclusivas"
+  reference_answer: "5 respostas 'Não Avaliar', pois 50% de 9 resulta em 4,5 e o sistema arredonda o critério para cima."
+
+- id: cli_020
+  question: "Como faco para reprocessar varias monitorias que ficaram com o status Erro no Processamento de uma so vez?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v1"
+        section_prefix: "18. Exclusão e Reprocessamento de Monitorias Realizadas"
+  reference_answer: "Na aba Monitorias, filtre por Situação igual a 'Erro no Processamento', marque os checkboxes das monitorias desejadas (ou a caixa do cabeçalho), clique com o botão direito sobre a seleção > Reprocessar (ou clique no botão de reprocessamento), confirme em OK e recarregue a página."
+
+# ============================================================================
+# PERSONA: SUPORTE (Arquitetura, jobs, código, endpoints, banco — Manual v2 internal)
+# ============================================================================
+
+- id: sup_001
+  question: "Quais sao os tres pools do Sidekiq no Ligo Analytics, suas concorrencias e quais filas cada um processa?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "15.1 Arquitetura Executiva da Plataforma"
+  reference_answer: "São 3 pools sobre Redis 7: Sidekiq Core (concorrência 10 — filas default, sync, storage, mail), Sidekiq Vertex (concorrência 25 — fila vertex_ai para avaliações RT/Batch) e Sidekiq Automation (concorrência 1 — fila serializada issue_automation para evitar sobrecarga nas APIs dos discadores)."
+
+- id: sup_002
+  question: "Um operador recem-contratado consegue logar via LDAP/ECADOP mas ve a aba Monitorias vazia. Quais campos tecnicos e escopos LigoProfile devo verificar?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "1.4 Perfis de Visibilidade (LigoProfile)"
+      - doc: "manual-usuario-v2"
+        section_prefix: "1.5 Fluxo Visual de Autenticação"
+  reference_answer: "Verifique se o campo registration_number (Matrícula) no perfil de Usuário é exatamente idêntico ao registration_number no cadastro de Agente (Configurações > Agentes), se há vínculo de Member no projeto com papel possuindo ao menos view_agents_own (aplicado via Issue.visible) e se o StageEcadop mapeou corretamente ds_nivel_hierarquico no login."
+
+- id: sup_003
+  question: "Em quais horarios rodam os jobs de sincronizacao de agentes OMNI e Ligo CRM, qual o nome das classes e quando devo desativar omni_sync_agents ou crm_sync_agents?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "3.6 Sincronização Automática de Agentes"
+  reference_answer: "Rodam às 03:05 e 15:00 via SyncAgentsByOmniJob e SyncAgentsByLigoCrmJob (restaurando agentes em soft delete caso voltem ativos na origem). Deve-se desativar omni_sync_agents / crm_sync_agents quando múltiplos subprojetos compartilham uma mesma conta OMNI/CRM ou quando a base de agentes é governada estritamente por planilha/StageEcadop."
+
+- id: sup_004
+  question: "Qual e a armadilha real do denominador no calculo de monitoria Inconclusiva no servidor (Issue#calculate_rating)?"
+  profile: suporte
+  type: tecnico
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "5.3 A Regra Real das Notas Inconclusiva"
+      - doc: "manual-usuario-v2"
+        section_prefix: "5.4.4 Cenário D"
+  reference_answer: "O servidor não divide as respostas N/A pelo total bruto de perguntas do formulário; o denominador é composto exclusivamente pelas perguntas elegíveis ativas que possuem pelo menos uma alternativa configurada com exclude_from_rating (Elegíveis_com_NA). Assim, 2 respostas N/A em 4 perguntas com opção N/A já representam 50% mesmo num formulário de 10 perguntas."
+
+- id: sup_005
+  question: "Um analista reclamou que a nota exibida no preview do navegador antes de salvar diferiu da nota final gravada. Quais sao as duas divergencias conhecidas entre o JS e Issue#calculate_rating?"
+  profile: suporte
+  type: tecnico
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "5.5 Nota Técnica Importante: Preview em Tela (JS) vs. Cálculo Oficial (Servidor)"
+  reference_answer: "(1) Ponto de partida: o JS inicia a soma em initial_issue_rating, enquanto o servidor Ruby inicia em 0,0 (recomenda-se manter initial_issue_rating = 0 em formulários padrão). (2) Precedência Anuladora vs Inconclusiva: quando ambas ocorrem na mesma monitoria, o preview JS prioriza Inconclusiva, enquanto o servidor interrompe imediatamente na Anuladora e grava 0,0."
+
+- id: sup_006
+  question: "Por que o campo ai_accuracy nao aparece preenchido em alguns projetos? Como ele e calculado e qual e a limitacao dos modelos lite?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "6.5 Confiança (confidence), Acurácia (ai_accuracy) e Limitação de Modelos lite"
+  reference_answer: "ai_accuracy é calculado pelo servidor a partir das probabilidades logarítmicas dos tokens via Math.exp(avg_logprobs) * 100 (limitado de 0 a 100). A API da Vertex AI não retorna responseLogprobs para modelos da família lite (Setting.google_model_id), então o Ligo Analytics desativa responseLogprobs no payload e omite ai_accuracy (confidence por pergunta continua ativo)."
+
+- id: sup_007
+  question: "Qual e a diferenca tecnica entre o fluxo Tempo Real (VertexAiJob) e o fluxo Batch (VertexAiBatchCreateJob) em relacao a checagem de cota, fallback de erro e alerta de fraude?"
+  profile: suporte
+  type: tecnico
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "6.7 Modos de Execução (Lote vs. Tempo Real) e Detecção de Fraude"
+  reference_answer: "Tempo Real (VertexAiJob) executa pré-contagem :countTokens (gravando Cota diária atingida se exceder), tenta até 3x com 30s de intervalo e tem detect_fraud: true disparando SendEmailNotifyingPossibleFraudJob. Batch gera .jsonl no GCS monitorado a cada 30s (VertexAiBatchMonitorJob -> VertexAiBatchProcessJob), redireciona linhas com falha para VertexAiJob (fallback RT), mas NÃO dispara o e-mail imediato de alerta de fraude."
+
+- id: sup_008
+  question: "Como um administrador pode inspecionar o prompt exato e o URI do GCS enviados ao Gemini em uma monitoria especifica?"
+  profile: suporte
+  type: tecnico
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "6.6 Inspeção de Prompt para Administradores"
+  reference_answer: "Com usuário Administrador, usar o botão Visualizar/Copiar Prompt na tela da monitoria ou acessar diretamente o endpoint GET /issues/:id/prompt, que renderiza o URI no GCS e o prompt completo enviado ao modelo."
+
+- id: sup_009
+  question: "Como funciona a transcricao automatica de audios .ogg do OMNI WhatsApp e quais sao os limites de tempo e cache aplicados?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "7.2.3 Transcrição Automática de Áudios de WhatsApp"
+  reference_answer: "Ao gerar o PDF (Omni::Media::PdfGenerator), o AiTranscriptionService consulta a tabela ai_transcriptions pelo external_reference_id para reaproveitar transcrições em cache sem custo. Caso não exista, transcreve em pt com limites de proteção de no máximo 15 segundos por áudio individual e orçamento máximo de 45 segundos por PDF."
+
+- id: sup_010
+  question: "O que acontece internamente quando a flag verify_recall (Verificar Rechamada - CRM) esta ativa no projeto?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "7.3.1 Como Funciona Verificar Rechamada? - CRM"
+  reference_answer: "O ServiceFileLigoCrm busca outras chamadas associadas ao mesmo IdMailing no mesmo dia, baixa os segmentos de áudio e realiza concatenação técnica via ffmpeg (até 5 segmentos em paralelo), anexando os metadados de histórico para avaliação de rechamada em uma única monitoria consolidada."
+
+- id: sup_011
+  question: "Por que monitorias excluidas pela interface continuam aparecendo na aba Consumo e no faturamento? Qual e a diferenca entre soft_delete! e a flag dead?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "13.4 Exclusão Lógica (Soft Delete) vs. Expurgo Técnico (dead)"
+      - doc: "manual-usuario-v2"
+        section_prefix: "14.1.2 Regras Importantes da Aba Consumo"
+  reference_answer: "A ação Excluir selecionados (IssuesController#destroy / DELETE /issues/:id.json) executa SoftDeletable#soft_delete!, preenchendo deleted_at com dead = false. Isso oculta o item das filas/dashboard/chat, mas mantém o registro em with_discarded na aba Consumo (linha Excluídos) e no faturamento. Apenas registros marcados com dead = true via expurgo técnico de banco são omitidos do consumo e faturamento."
+
+- id: sup_012
+  question: "Por que tentar acessar a aba Consumo para julho de 2026 retorna HTTP 404? E qual codigo de webhook confirma sucesso no painel /billings?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "14.1.2 Regras Importantes da Aba Consumo"
+      - doc: "manual-usuario-v2"
+        section_prefix: "14.3 Faturamento Consolidado para Administradores"
+  reference_answer: "O ProjectUsagesController aplica o corte histórico VISIBLE_USAGE_START_DATE = 2026-08-01, retornando 404 para competências anteriores a agosto de 2026. No painel /billings (BillingsController / LigoBillingJob), o webhook /billings/hook confirma processamento bem-sucedido quando code == 2001 (com opção de reenvio via POST /billings/reprocess)."
+
+- id: sup_013
+  question: "Quais sao os limites operacionais do AiChatOrchestrator no Ligo AI Chat e qual ferramenta devo mencionar para investigar indícios de fraude ou ofensores do formulario?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "11.2 Catálogo Completo das 12 Ferramentas Analíticas"
+      - doc: "manual-usuario-v2"
+        section_prefix: "11.4 Limites Operacionais"
+  reference_answer: "O AiChatOrchestrator opera com janela de memória de 20 mensagens ou 24.000 tokens (limpa via DELETE /chat/session), timeout de 120 segundos (AiChatTimeoutError) e teto de 2.000 monitorias em memória. Para fraudes usa-se fraud_watcher (name ILIKE '%fraude%' com resposta '%sim%') e para ofensores do formulário usa-se form_insights."
+
+- id: sup_014
+  question: "Qual e o cronograma, a janela de coleta e a regra de amostragem do Resumo Executivo Diario por e-mail?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "12.1 Janela de Coleta, Cronograma e Regra de Amostragem Estatística"
+  reference_answer: "Às 08:00 o AiDailySummaryJob/AiDailySummaryService coleta 100% dos KPIs da janela 07:00..07:00 e seleciona amostra qualitativa de 5% do volume com piso MIN_SAMPLES = 20 e teto MAX_SAMPLES_CAP = 50 (priorizando críticas, piores notas e contestadas), salvando em ai_daily_summaries. Às 08:30 o DailySummaryEmailJob envia o e-mail aos project_daily_summary_user_ids."
+
+- id: sup_015
+  question: "Quais sao as 4 regras de rate limiting do Rack::Attack e quais cabecalhos sao devolvidos em caso de HTTP 429?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "15.3 Proteção Contra Abuso e Limites Rack::Attack"
+  reference_answer: "Em janelas de 1 minuto no Redis: req/ip (100 req/min), login/ip (20 tentativas/min em POST /login), login/username (10 tentativas/min) e api/key (120 req/min via X-Redmine-API-Key, ?key= ou Basic Auth). Ao estourar, retorna HTTP 429 com RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset e Retry-After."
+
+- id: sup_016
+  question: "Qual e a regra de codigo para o campo field_execution_mode em automacoes e qual endpoint reexecuta uma janela em Automações agendadas?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "9.1 Configurando uma Regra em Configurações > Automatizações"
+      - doc: "manual-usuario-v2"
+        section_prefix: "9.3 Acompanhando Automações agendadas e Reexecutando Falhas"
+  reference_answer: "Processamento Imediato (Real-Time) é permitido exclusivamente quando field_frequency = Única (frequências recorrentes usam Batch automaticamente e rejeitam modo imediato). Para reexecutar uma janela com erro, usa-se POST /issue_automation_schedules/:id/rerun (e DELETE /issue_automation_schedules/:id para descartar)."
+
+- id: sup_017
+  question: "O que ocorre no banco ao excluir uma pergunta que ja possui respostas (QuestionsController#destroy) e o que e o agente sintetico SYS-MULTIPLE?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "4.5 Ciclo de Vida: Edição Segura vs. Desativação Suave"
+      - doc: "manual-usuario-v2"
+        section_prefix: "3.6 Sincronização Automática de Agentes"
+      - doc: "manual-usuario-v2"
+        section_prefix: "8.3 Transferências Multiagente no OMNI"
+  reference_answer: "Se a pergunta já tiver respostas (CustomValue), QuestionsController#destroy aplica desativação suave marcando enable: false e is_required: false sem apagar o histórico. SYS-MULTIPLE é o agente sintético criado internamente para vincular a monitoria pai consolidada no modo de transferência complete (3), omitido em listagens comuns e em /agents.json."
+
+- id: sup_018
+  question: "Como autenticar chamadas na API REST do Ligo Analytics, qual o limit maximo por pagina e quanto tempo vale a URL assinada V4 em service_files?"
+  profile: suporte
+  type: tecnico
+  difficulty: easy
+  blind: true
+  expected:
+    sources:
+      - doc: "manual-usuario-v2"
+        section_prefix: "15.2 Guia Rápido da API REST"
+  reference_answer: "Com Setting.rest_api_enabled = 1, enviar a chave do usuário no cabeçalho X-Redmine-API-Key (Swagger em /api-docs). O endpoint /projects/:slug/issues.json aceita limit máximo de 100 (padrão 25) respeitando LigoProfile. A URL assinada V4 retornada em GET /projects/:slug/service_files/:id.json vale por 2 horas."
+
+# ============================================================================
+# TESTES DE ISOLAMENTO / VAZAMENTO DE VISIBILIDADE (Cliente perguntando sobre
+# conteúdo exclusivamente técnico do Manual v2 internal -> DEVE SE ABSTER!)
+# ============================================================================
+
+- id: leak_001
+  question: "Quais sao os nomes das filas do Sidekiq e a concorrencia do pool Sidekiq Vertex?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: leak_002
+  question: "Qual e o limite de requisicoes por minuto do Rack::Attack para api/key e login/username?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: leak_003
+  question: "Qual coluna tecnica do banco devo alterar para expurgar uma monitoria com dead = true?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: hard
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: leak_004
+  question: "Qual endpoint HTTP uso para inspecionar o prompt bruto enviado ao Gemini e qual o nome do controller de faturamento?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: leak_005
+  question: "Em qual tabela do banco ficam salvas em cache as transcricoes de audios .ogg do WhatsApp?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: leak_006
+  question: "Qual e o horario exato em que o job SyncAgentsByOmniJob roda no cron?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: hard
+  blind: true
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+# ============================================================================
+# TESTES DE ABSTENÇÃO PURA / FORA DO ESCOPO (Inexistente nos dois manuais)
+# ============================================================================
+
+- id: oos_001
+  question: "O Ligo Analytics possui aplicativo movel nativo para iOS e Android para aprovar monitorias pelo celular?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: easy
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: oos_002
+  question: "Como configuro o conector nativo do Ligo Analytics com o Salesforce Service Cloud ou Zendesk?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: oos_003
+  question: "Qual e a politica de pagamento via PIX ou boleto bancario da mensalidade da plataforma?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: easy
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: oos_004
+  question: "Como configurar autenticacao SSO via SAML 2.0 com o Okta ou Azure AD B2C no Ligo Analytics?"
+  profile: suporte
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: oos_005
+  question: "Qual e o comando de migracao para rodar o Ligo Analytics sobre banco de dados Oracle ou MongoDB?"
+  profile: suporte
+  type: sem_resposta
+  difficulty: easy
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."
+
+- id: oos_006
+  question: "Existe integracao nativa do Ligo AI Chat com bots do Microsoft Teams ou Slack para receber alertas?"
+  profile: suporte
+  type: sem_resposta
+  difficulty: medium
+  blind: true
+  expected:
+    sources: []
+  reference_answer: "Não encontrei essa informação na documentação."

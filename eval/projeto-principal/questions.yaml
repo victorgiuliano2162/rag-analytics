@@ -1,0 +1,69 @@
+- id: q001
+  question: "Como faco para cadastrar um novo cliente e quais campos sao obrigatorios?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  expected:
+    sources:
+      - doc: "cadastro-clientes"
+        section_prefix: "Cadastro e Gestão de Clientes > 1. Novo Cadastro de Cliente"
+  reference_answer: "Acesse Menu Principal > Cadastros > Clientes > Novo Cliente e preencha Nome/Razão Social, CPF/CNPJ e E-mail Financeiro."
+
+- id: q002
+  question: "Como bloquear um cliente inadimplente no menu?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  expected:
+    sources:
+      - doc: "cadastro-clientes"
+        section_prefix: "Cadastro e Gestão de Clientes > 2. Bloqueio e Inativação"
+  reference_answer: "Acesse Menu Principal > Cadastros > Clientes > Pesquisar, aba Situação Financeira, e mude Status para Bloqueado."
+
+- id: q003
+  question: "O que acontece no pagamento via PIX se nao for confirmado em 30 minutos?"
+  profile: cliente
+  type: fluxo
+  difficulty: medium
+  expected:
+    sources:
+      - doc: "fluxo-pagamento"
+  reference_answer: "A reserva de estoque é cancelada."
+
+- id: q004
+  question: "Qual job atualiza o status das faturas e em qual tabela ele grava?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  expected:
+    sources:
+      - doc: "jobs-e-tabelas-faturamento"
+        section_prefix: "Jobs e Tabelas de Faturamento > 1. Rotinas Agendadas"
+  reference_answer: "O job sync_billing_status roda a cada 15 minutos e grava na tabela billing_invoices."
+
+- id: q005
+  question: "Qual tabela armazena os dados cadastrais de clientes e qual job sincroniza de madrugada?"
+  profile: suporte
+  type: tecnico
+  difficulty: medium
+  expected:
+    sources:
+      - doc: "cadastro-clientes"
+        section_prefix: "Cadastro e Gestão de Clientes > 3. Detalhes Técnicos"
+  reference_answer: "Tabela crm_customers e job sync_customers_erp_nightly às 02:00 UTC."
+
+- id: q006
+  question: "Qual tabela do banco grava as faturas do faturamento?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: medium
+  expected:
+    sources: []
+
+- id: q007
+  question: "Qual e a politica de ferias dos funcionarios de recursos humanos?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: easy
+  expected:
+    sources: []

@@ -1,0 +1,10 @@
+flowchart TD
+  A[Cliente confirma pedido no carrinho] --> B{Forma de pagamento?}
+  B -->|PIX| C[Gerar QR Code dinâmico]
+  B -->|Cartão de Crédito| D[Enviar pré-autorização ao gateway]
+  C --> E{Pagamento confirmado em até 30 min?}
+  E -->|Sim| F[Aprovar pedido e emitir NF]
+  E -->|Não| G[Cancelar reserva de estoque]
+  D --> H{Antifraude aprovou?}
+  H -->|Sim| F
+  H -->|Não| I[Marcar pedido como recusado]

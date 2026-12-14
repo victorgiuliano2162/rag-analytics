@@ -1,0 +1,24 @@
+project:
+  slug: projeto-principal
+  name: "Aplicação Principal"
+  description: "Documentação funcional e técnica inicial da plataforma"
+  default_visibility: public
+  internal_heading_patterns:
+    - "(?i)detalhes t[eé]cnicos"
+    - "(?i)tabelas? do banco"
+    - "(?i)jobs?\\b"
+    - "(?i)arquitetura interna"
+
+documents:
+  - id: cadastro-clientes
+    title: "Cadastro e Gestão de Clientes"
+    canonical: md/cadastro-clientes.md
+    visibility: public
+  - id: fluxo-pagamento
+    title: "Fluxo de Aprovação de Pagamento"
+    canonical: mermaid/fluxo-pagamento.mmd
+    visibility: public
+  - id: jobs-e-tabelas-faturamento
+    title: "Jobs e Tabelas de Faturamento"
+    canonical: md/jobs-e-tabelas-faturamento.md
+    visibility: internal
