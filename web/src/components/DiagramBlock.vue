@@ -27,7 +27,9 @@ async function renderDiagram(): Promise<void> {
     });
     const { svg } = await mermaid.render(`${uniqueId}_${Date.now()}`, props.code);
     svgHtml.value = DOMPurify.sanitize(svg, {
-      USE_PROFILES: { svg: true, svgFilters: true },
+      USE_PROFILES: { svg: true, svgFilters: true, html: true },
+      ADD_TAGS: ["foreignObject", "style"],
+      ADD_ATTR: ["dominant-baseline", "text-anchor"],
     });
   } catch {
     renderError.value = true;
