@@ -8,7 +8,8 @@ from rag.store import PromptProfile, RetrievedChunk
 ABSTENTION_PHRASE = "Não encontrei essa informação na documentação."
 
 _BASE_RULES = (
-    'Você é um assistente que responde perguntas sobre a documentação do projeto "{project_name}".\n\n'
+    "Você é um assistente que responde perguntas sobre a documentação do projeto "
+    '"{project_name}".\n\n'
     "Regras obrigatórias:\n"
     "1. Responda SOMENTE com base nos trechos numerados fornecidos em CONTEXTO.\n"
     "2. Cite as fontes no final de cada afirmação, no formato [1], [2].\n"
@@ -41,12 +42,41 @@ _SUPORTE_DIRECTIVES = (
 
 
 @dataclass(slots=True)
+class ConversationTurn:
+    """Turno anterior resumido da conversa para contextualização multi-turno."""
+
+    role: str
+    content: str
+
+
+@dataclass(slots=True)
 class BuiltPrompt:
     """Par system + user montado dentro do orçamento de tokens e lista final de trechos enviados."""
 
     system: str
     user: str
     included_chunks: list[RetrievedChunk]
+
+
+def contextualize_search_query(
+    question: str,
+    history: Sequence[ConversationTurn],
+) -> str:
+    """Enriquece perguntas curtas de acompanhamento com o turno anterior para a busca."""
+    q = question.strip()
+    if not history:
+        return q
+    last_user_turns = [t.content.strip() for t in history if t.role == "user" and t.content.strip()]
+    if not last_user_turns:
+        return q
+    words = q.split()
+    lower = q.lower()
+    is_followup = len(words) <= 8 or lower.startswith(
+        ("e ", "e se", "e para", "e no", "e na", "onde fica", "como faço isso", "qual o", "qual a")
+    )
+    if is_followup:
+        return f"{last_user_turns[-1]} — {q}"
+    return q
 
 
 def build_system_prompt(project_name: str, profile: PromptProfile) -> str:
@@ -62,6 +92,7 @@ def build_prompt(
     profile: PromptProfile,
     question: str,
     chunks: Sequence[RetrievedChunk],
+    history: Sequence[ConversationTurn] = (),
     max_context_chars: int = 12000,
 ) -> BuiltPrompt:
     """Monta prompt numerando fontes [1]..[k] e respeitando o orçamento de contexto."""
@@ -83,9 +114,23 @@ def build_prompt(
         used_chars += len(block)
 
     context_str = "\n\n".join(block for _, block in selected)
+    history_section = ""
+    if history:
+        recent = list(history[-4:])
+        formatted_turns = [
+            f"{'Usuário' if t.role == 'user' else 'Assistente'}: {t.content.strip()[:500]}"
+            for t in recent
+            if t.content.strip()
+        ]
+        if formatted_turns:
+            history_section = (
+                "HISTÓRICO RECENTE DA CONVERSA:\n" + "\n".join(formatted_turns) + "\n\n"
+            )
+
     user_msg = (
         f"PROJETO: {project_name}\n"
         f"PERFIL: {profile}\n\n"
+        f"{history_section}"
         f"CONTEXTO:\n{context_str}\n\n"
         f"PERGUNTA:\n{question.strip()}"
     )

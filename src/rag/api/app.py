@@ -19,7 +19,6 @@ from numpy.typing import NDArray
 from psycopg_pool import AsyncConnectionPool
 
 from rag._typing import as_obj_list, as_str_dict, trusted_sql
-
 from rag.analytics.clustering import SegmentSort
 from rag.analytics.keywords import extract_keywords
 from rag.analytics.queries import (
@@ -105,7 +104,12 @@ from rag.llm.base import LLM, LLMError
 from rag.llm.factory import build_llm_providers
 from rag.llm.gemini import GeminiLLM, validate_gemini_api_key
 from rag.llm.ollama import OllamaLLM
-from rag.prompt import ABSTENTION_PHRASE, build_prompt
+from rag.prompt import (
+    ABSTENTION_PHRASE,
+    ConversationTurn,
+    build_prompt,
+    contextualize_search_query,
+)
 from rag.settings import Settings, get_settings
 from rag.store import (
     ProjectRecord,
@@ -514,9 +518,11 @@ def create_app(
 
         async def event_generator() -> AsyncIterator[str]:
             t0 = time.perf_counter()
+            turns = [ConversationTurn(role=h.role, content=h.content) for h in payload.history[-6:]]
+            search_query = contextualize_search_query(payload.question, turns)
             keywords = extract_keywords(payload.question)
             try:
-                qvec = await state.embedder.aembed_one(payload.question, client=state.http_client)
+                qvec = await state.embedder.aembed_one(search_query, client=state.http_client)
             except EmbeddingError as exc:
                 yield _sse_event("error", {"code": "retrieval_failed", "message": str(exc)})
                 return
@@ -533,7 +539,7 @@ def create_app(
                 async with state.pool.connection() as conn:
                     chunks = await search_hybrid_async(
                         conn,
-                        payload.question,
+                        search_query,
                         qvec,
                         n=state.settings.candidates,
                         k=state.settings.rrf_k,
@@ -602,6 +608,7 @@ def create_app(
                 profile=profile,
                 question=payload.question,
                 chunks=chunks,
+                history=turns,
             )
             sources_out = format_sources(built.included_chunks, project_slug=project.slug)
             yield _sse_event(
@@ -1402,9 +1409,7 @@ def create_app(
                     (target_id,),
                 )
                 p_row = await cur.fetchone()
-                linked_slugs = [
-                    str(s) for s in as_obj_list(p_row[0] if p_row is not None else [])
-                ]
+                linked_slugs = [str(s) for s in as_obj_list(p_row[0] if p_row is not None else [])]
 
                 await cur.execute(
                     """
@@ -1557,9 +1562,7 @@ def create_app(
         projects: str | None = None,
         roles: str | None = None,
         prompt_profiles: str | None = None,
-        answer_status: Annotated[
-            AnswerStatusFilter | None, Query(alias="status")
-        ] = None,
+        answer_status: Annotated[AnswerStatusFilter | None, Query(alias="status")] = None,
         feedback: FeedbackFilter | None = None,
         provider: str | None = None,
         term: str | None = None,
