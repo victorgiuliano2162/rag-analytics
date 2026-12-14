@@ -1,8 +1,10 @@
 """Testes de integração: bcrypt, sessões HttpOnly, RBAC, Fernet, SSE e analytics."""
 
 import hashlib
+import os
 from collections.abc import AsyncIterator, Sequence
 from pathlib import Path
+from urllib.parse import urlparse, urlunparse
 
 import httpx
 import numpy as np
@@ -79,10 +81,27 @@ def test_bcrypt_password_policy() -> None:
     assert verify_password("Errada12345!", hashed) is False
 
 
+def _resolve_test_database_url(base_url: str) -> str:
+    """Usa TEST_DATABASE_URL ou cria/aponta para um banco isolado 'rag_test'."""
+    override = os.environ.get("TEST_DATABASE_URL", "").strip()
+    if override:
+        return override
+    parsed = urlparse(base_url)
+    test_url = urlunparse(parsed._replace(path="/rag_test"))
+    admin_url = urlunparse(parsed._replace(path="/postgres"))
+    with psycopg.connect(admin_url, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM pg_database WHERE datname = 'rag_test'")
+            if cur.fetchone() is None:
+                cur.execute("CREATE DATABASE rag_test")
+    return test_url
+
+
 @pytest.mark.asyncio
 async def test_full_api_rbac_isolation_sse_secrets_and_analytics(tmp_path: Path) -> None:
     base_settings = Settings()
-    apply_migrations(base_settings.database_url, Path("./migrations"))
+    test_db_url = _resolve_test_database_url(base_settings.database_url)
+    apply_migrations(test_db_url, Path("./migrations"))
 
     fernet_key = Fernet.generate_key().decode("utf-8")
     corpus_dir = tmp_path / "corpus"
@@ -91,7 +110,7 @@ async def test_full_api_rbac_isolation_sse_secrets_and_analytics(tmp_path: Path)
     (corpus_dir / "test-proj-b").mkdir(parents=True)
 
     test_settings = Settings(
-        database_url=base_settings.database_url,
+        database_url=test_db_url,
         app_secret_key=fernet_key,
         corpus_dir=corpus_dir,
         build_dir=build_dir,
@@ -101,7 +120,7 @@ async def test_full_api_rbac_isolation_sse_secrets_and_analytics(tmp_path: Path)
     embedder = FakeDeterministicEmbedder()
     fake_llm = FakeStreamingLLM()
 
-    # Prepara projetos, chunks (public + internal) e admin inicial no Postgres
+    # Prepara projetos, chunks (public + internal) e admin inicial no Postgres isolado (rag_test)
     with connect_sync(test_settings.database_url) as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -437,7 +456,7 @@ async def test_full_api_rbac_isolation_sse_secrets_and_analytics(tmp_path: Path)
             assert r_seg.status_code == 200
             assert len(r_seg.json()["segments"]) >= 1
 
-    # Limpeza dos dados de teste
+    # Limpeza dos dados de teste (e restauração do segredo Gemini original, se existia)
     with connect_sync(test_settings.database_url) as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -449,5 +468,8 @@ async def test_full_api_rbac_isolation_sse_secrets_and_analytics(tmp_path: Path)
                 """
             )
             cur.execute("DELETE FROM projects WHERE slug IN ('test-proj-a', 'test-proj-b')")
-            cur.execute("DELETE FROM app_secrets WHERE key = 'gemini_api_key'")
+            cur.execute(
+                "DELETE FROM app_secrets WHERE key IN ('gemini_api_key', %s, %s)",
+                (f"project:{proj_a.id}:source_credentials", f"project:{proj_b.id}:source_credentials"),
+            )
         conn.commit()

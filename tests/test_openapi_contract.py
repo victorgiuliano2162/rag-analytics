@@ -59,6 +59,12 @@ def test_multi_turn_history_contextualization() -> None:
     )
     assert standalone.startswith("Qual é o procedimento completo")
 
+    short_standalone = contextualize_search_query(
+        "Qual o fluxo de cadastro de agentes?",
+        history,
+    )
+    assert short_standalone == "Qual o fluxo de cadastro de agentes?"
+
     chunk = RetrievedChunk(
         id=1,
         project_id=1,
