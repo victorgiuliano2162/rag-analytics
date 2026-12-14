@@ -7,7 +7,12 @@ import numpy as np
 from rag.analytics.clustering import QuestionRowForCluster, segment_questions
 from rag.analytics.keywords import extract_keywords
 from rag.answer import postprocess_answer
-from rag.prompt import ABSTENTION_PHRASE, build_prompt
+from rag.prompt import (
+    ABSTENTION_PHRASE,
+    build_prompt,
+    extract_comparison_terms,
+    merge_retrieved_chunks,
+)
 from rag.store import RetrievedChunk, should_short_circuit
 
 
@@ -129,3 +134,33 @@ def test_keywords_and_semantic_clustering() -> None:
     assert len(segs) == 2
     assert segs[0].count == 2
     assert segs[1].count == 1
+
+
+def test_extract_comparison_terms_and_merge_chunks() -> None:
+    assert extract_comparison_terms("qual a diferença entre um membro e um agente de projeto?") == [
+        "membro",
+        "agente de projeto",
+    ]
+    assert extract_comparison_terms("Qual a diferenca entre um membro e um agente em um projeto?") == [
+        "membro",
+        "agente",
+    ]
+    assert extract_comparison_terms("OMNI vs Ligo CRM?") == ["OMNI", "Ligo CRM"]
+    assert extract_comparison_terms("Como cadastrar um novo usuário?") == []
+
+    c1, c2 = _sample_chunks()
+    c3 = RetrievedChunk(
+        id=12,
+        project_id=1,
+        document_id=3,
+        doc_key="membros",
+        doc_title="Membros",
+        ordinal=0,
+        heading_path="Membros",
+        source_type="md",
+        visibility="public",
+        content="Membro define permissão.",
+        cosine_sim=0.72,
+    )
+    merged = merge_retrieved_chunks([[c1, c2], [c3, c1]], limit=3)
+    assert [c.id for c in merged] == [10, 12, 11]
