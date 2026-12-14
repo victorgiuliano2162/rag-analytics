@@ -22,6 +22,35 @@ services:
     volumes:
       - ollamadata:/root/.ollama
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["app"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://rag:rag@db:5432/rag
+      OLLAMA_URL: http://ollama:11434
+    volumes:
+      - ./corpus:/app/corpus
+      - ./build:/app/build
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
 volumes:
   pgdata:
   ollamadata:
