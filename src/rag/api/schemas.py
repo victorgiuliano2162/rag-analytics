@@ -190,6 +190,27 @@ class GeminiKeyRotateRequest(BaseModel):
     validate_before_save: bool = True
 
 
+class GeminiModelsRequest(BaseModel):
+    """Solicitação de listagem de modelos disponíveis para uma chave (ou chave salva)."""
+
+    api_key: str | None = Field(default=None, max_length=256)
+
+
+class GeminiModelItem(BaseModel):
+    """Modelo Gemini disponível para geração."""
+
+    id: str
+    display_name: str
+
+
+class GeminiModelsOut(BaseModel):
+    """Lista de modelos Gemini retornada pela API do Google."""
+
+    ok: bool
+    models: list[GeminiModelItem]
+    message: str = ""
+
+
 class ConnectionTestOut(BaseModel):
     """Resultado de teste de chave ou de conexão com storage."""
 

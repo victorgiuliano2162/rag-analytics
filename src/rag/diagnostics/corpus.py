@@ -47,7 +47,7 @@ def run_corpus_diagnostics(
             SELECT d.doc_key, d.source_type, d.visibility, COUNT(c.id) AS chunk_cnt
             FROM documents d
             LEFT JOIN chunks c ON c.document_id = d.id
-            WHERE d.project_id = %s
+            WHERE d.project_id = %s AND d.is_active = true
             GROUP BY d.id, d.doc_key, d.source_type, d.visibility
             ORDER BY d.doc_key
             """,
@@ -64,9 +64,10 @@ def run_corpus_diagnostics(
 
         cur.execute(
             """
-            SELECT source_type, visibility, heading_path, content, metadata
-            FROM chunks
-            WHERE project_id = %s
+            SELECT c.source_type, c.visibility, c.heading_path, c.content, c.metadata
+            FROM chunks c
+            JOIN documents d ON d.id = c.document_id
+            WHERE d.project_id = %s AND d.is_active = true
             """,
             (project_id,),
         )

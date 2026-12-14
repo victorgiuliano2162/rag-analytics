@@ -64,6 +64,46 @@ async def validate_gemini_api_key(
         return (False, str(classified))
 
 
+async def list_gemini_models(
+    api_key: str, timeout_s: float = 15.0
+) -> tuple[bool, list[tuple[str, str]], str]:
+    """Lista modelos Gemini compatíveis com generateContent disponíveis para a chave informada."""
+    clean_key = api_key.strip()
+    if not clean_key:
+        return (False, [], "Chave de API vazia.")
+
+    async def _fetch() -> list[tuple[str, str]]:
+        client = genai.Client(api_key=clean_key)
+        pager = await client.aio.models.list()  # type: ignore[reportUnknownMemberType]
+        items: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        async for m in pager:
+            raw_name = str(getattr(m, "name", "") or "")
+            actions = list(getattr(m, "supported_actions", None) or [])
+            if "gemini" not in raw_name.lower() or "generateContent" not in actions:
+                continue
+            model_id = raw_name.removeprefix("models/")
+            if model_id.endswith("-image") or "nano-banana" in model_id:
+                continue
+            if model_id in seen:
+                continue
+            seen.add(model_id)
+            display = str(getattr(m, "display_name", "") or model_id)
+            items.append((model_id, display))
+        return items
+
+    try:
+        models = await asyncio.wait_for(_fetch(), timeout=timeout_s)
+        if not models:
+            return (False, [], "Nenhum modelo compatível encontrado para esta chave.")
+        return (True, models, f"{len(models)} modelos carregados.")
+    except TimeoutError:
+        return (False, [], "Tempo esgotado ao consultar modelos na API do Gemini.")
+    except Exception as exc:
+        classified = _classify_genai_exception(exc)
+        return (False, [], str(classified))
+
+
 class GeminiLLM:
     """Implementação do provedor Gemini com rate-limiting local e recarregamento atômico."""
 
@@ -131,7 +171,7 @@ class GeminiLLM:
                     contents=user,
                     config=types.GenerateContentConfig(
                         system_instruction=system,
-                        temperature=0.2,
+                        temperature=0.0,
                     ),
                 )
                 break

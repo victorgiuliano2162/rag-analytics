@@ -85,6 +85,7 @@ class IngestReport:
     total_candidates: int = 0
     ingested_docs: int = 0
     skipped_docs: int = 0
+    deactivated_docs: int = 0
     total_chunks: int = 0
     mermaid_chunks: int = 0
     unsupported_mermaid: int = 0
@@ -305,17 +306,24 @@ def ingest_project(
 
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT doc_key, id, content_hash FROM documents WHERE project_id = %s",
+            "SELECT doc_key, id, content_hash, is_active FROM documents WHERE project_id = %s",
             (project.id,),
         )
-        existing_docs: dict[str, tuple[int, str]] = {
-            str(r[0]): (int(r[1]), str(r[2])) for r in cur.fetchall()
+        existing_docs: dict[str, tuple[int, str, bool]] = {
+            str(r[0]): (int(r[1]), str(r[2]), bool(r[3])) for r in cur.fetchall()
         }
 
     for item in active_items:
         eff_hash = _effective_content_hash(item, manifest.internal_heading_patterns)
         existing = existing_docs.get(item.doc_key)
         if existing is not None and existing[1] == eff_hash and not force:
+            if not existing[2]:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "UPDATE documents SET is_active = true, deleted_at = NULL WHERE id = %s",
+                        (existing[0],),
+                    )
+                conn.commit()
             report.skipped_docs += 1
             continue
 
@@ -349,6 +357,8 @@ def ingest_project(
                         source_type = %s,
                         visibility = %s,
                         content_hash = %s,
+                        is_active = true,
+                        deleted_at = NULL,
                         ingested_at = now()
                     WHERE id = %s
                     """,
@@ -415,6 +425,26 @@ def ingest_project(
         conn.commit()
         report.ingested_docs += 1
         report.total_chunks += len(drafts)
+
+    active_keys = {item.doc_key for item in active_items}
+    stale_doc_ids = [
+        doc_id
+        for doc_key, (doc_id, _h, is_act) in existing_docs.items()
+        if is_act and doc_key not in active_keys
+    ]
+    if stale_doc_ids and (active_items or active_source.kind == "local"):
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE documents
+                SET is_active = false,
+                    deleted_at = now()
+                WHERE id = ANY(%s) AND is_active = true
+                """,
+                (stale_doc_ids,),
+            )
+            report.deactivated_docs = cur.rowcount
+        conn.commit()
 
     report.elapsed_s = time.perf_counter() - t0
     return report

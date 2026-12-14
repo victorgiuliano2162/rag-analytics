@@ -49,6 +49,9 @@ from rag.api.schemas import (
     FeedbackRequest,
     GeminiKeyRotateRequest,
     GeminiKeyTestRequest,
+    GeminiModelItem,
+    GeminiModelsOut,
+    GeminiModelsRequest,
     GeminiSettingsOut,
     LoginRequest,
     ProjectCreateRequest,
@@ -102,7 +105,7 @@ from rag.ingest.pipeline import ingest_project
 from rag.ingest.sources import SourceSecurityError, build_corpus_source
 from rag.llm.base import LLM, LLMError
 from rag.llm.factory import build_llm_providers
-from rag.llm.gemini import GeminiLLM, validate_gemini_api_key
+from rag.llm.gemini import GeminiLLM, list_gemini_models, validate_gemini_api_key
 from rag.llm.ollama import OllamaLLM
 from rag.prompt import (
     ABSTENTION_PHRASE,
@@ -274,7 +277,7 @@ def create_app(
                            MAX(d.ingested_at) AS last_ingested
                     FROM projects p
                     LEFT JOIN project_sources ps ON ps.project_id = p.id
-                    LEFT JOIN documents d ON d.project_id = p.id
+                    LEFT JOIN documents d ON d.project_id = p.id AND d.is_active = true
                     GROUP BY p.id, ps.source_kind
                     ORDER BY p.name ASC
                     """
@@ -289,7 +292,7 @@ def create_app(
                            MAX(d.ingested_at) AS last_ingested
                     FROM projects p
                     JOIN user_projects up ON up.project_id = p.id AND up.user_id = %s
-                    LEFT JOIN documents d ON d.project_id = p.id AND d.visibility = 'public'
+                    LEFT JOIN documents d ON d.project_id = p.id AND d.is_active = true AND d.visibility = 'public'
                     WHERE p.is_active = true
                     GROUP BY p.id
                     ORDER BY p.name ASC
@@ -980,7 +983,7 @@ def create_app(
                                d.visibility, COUNT(c.id) AS chunks_cnt, d.ingested_at
                         FROM documents d
                         LEFT JOIN chunks c ON c.document_id = d.id
-                        WHERE d.project_id = %s {vis_clause}
+                        WHERE d.project_id = %s AND d.is_active = true {vis_clause}
                         GROUP BY d.id
                         ORDER BY d.title ASC, d.doc_key ASC
                         """
@@ -1459,6 +1462,40 @@ def create_app(
                 env_model=state.settings.gemini_model,
             )
         return GeminiSettingsOut(**asdict(st))
+
+    @app.post(
+        "/api/admin/settings/gemini/models",
+        response_model=GeminiModelsOut,
+        dependencies=[Depends(verify_csrf)],
+    )
+    async def get_gemini_models(
+        payload: GeminiModelsRequest,
+        user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+        state: Annotated[AppState, Depends(get_state)],
+    ) -> GeminiModelsOut:
+        if not can_rotate_secrets(user.role):
+            raise HTTPException(status_code=403, detail="Acesso restrito a administradores.")
+        candidate_key = (payload.api_key or "").strip()
+        if not candidate_key:
+            async with state.pool.connection() as conn:
+                candidate_key, _, _ = await get_gemini_credentials_async(
+                    conn,
+                    app_secret_key=state.settings.app_secret_key,
+                    env_api_key=state.settings.gemini_api_key,
+                    env_model=state.settings.gemini_model,
+                )
+        if not candidate_key:
+            return GeminiModelsOut(
+                ok=False,
+                models=[],
+                message="Informe uma chave de API para carregar os modelos.",
+            )
+        ok, items, msg = await list_gemini_models(candidate_key)
+        return GeminiModelsOut(
+            ok=ok,
+            models=[GeminiModelItem(id=mid, display_name=dname) for mid, dname in items],
+            message=msg,
+        )
 
     @app.post(
         "/api/admin/settings/gemini/test",

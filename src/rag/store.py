@@ -139,7 +139,7 @@ def _build_optional_where(
         clauses.append(
             f"AND {prefix}document_id IN ("
             "SELECT id FROM documents "
-            "WHERE project_id = %(project_id)s AND doc_key = ANY(%(doc_keys)s)"
+            "WHERE project_id = %(project_id)s AND is_active = true AND doc_key = ANY(%(doc_keys)s)"
             ")"
         )
     return " ".join(clauses)
@@ -192,6 +192,7 @@ def search_vector(
         FROM chunks c
         JOIN documents d ON d.id = c.document_id
         WHERE c.project_id = %(project_id)s
+          AND d.is_active = true
           AND c.visibility = ANY(%(visibilities)s)
           {opt}
         ORDER BY c.embedding <=> %(qvec)s
@@ -248,6 +249,7 @@ def search_lexical(
           )::tsquery AS query
         ) q
         WHERE c.project_id = %(project_id)s
+          AND d.is_active = true
           AND c.visibility = ANY(%(visibilities)s)
           {opt}
           AND q.query <> ''::tsquery
@@ -301,31 +303,35 @@ def _hybrid_sql_and_params(
         "w_lex": float(w_lex),
         "candidate_pool": max(top * 3, top),
     }
-    opt_sem = _build_optional_where(filters, "", params)
+    opt_sem = _build_optional_where(filters, "c", params)
     opt_lex = _build_optional_where(filters, "c", params)
     query_str = f"""
         WITH sem AS (
-          SELECT id,
-                 1 - (embedding <=> %(qvec)s) AS cosine_sim,
-                 ROW_NUMBER() OVER (ORDER BY embedding <=> %(qvec)s) AS rnk
-          FROM chunks
-          WHERE project_id = %(project_id)s
-            AND visibility = ANY(%(visibilities)s)
+          SELECT c.id,
+                 1 - (c.embedding <=> %(qvec)s) AS cosine_sim,
+                 ROW_NUMBER() OVER (ORDER BY c.embedding <=> %(qvec)s) AS rnk
+          FROM chunks c
+          JOIN documents d ON d.id = c.document_id
+          WHERE c.project_id = %(project_id)s
+            AND d.is_active = true
+            AND c.visibility = ANY(%(visibilities)s)
             {opt_sem}
-          ORDER BY embedding <=> %(qvec)s
+          ORDER BY c.embedding <=> %(qvec)s
           LIMIT %(n)s
         ),
         lex AS (
           SELECT c.id,
                  ts_rank_cd(c.tsv, q.query, 32) AS lex_rank,
                  ROW_NUMBER() OVER (ORDER BY ts_rank_cd(c.tsv, q.query, 32) DESC) AS rnk
-          FROM chunks c,
-               LATERAL (
-                 SELECT replace(
-                   websearch_to_tsquery('pt_unaccent', %(q)s)::text, '&', '|'
-                 )::tsquery AS query
-               ) q
+          FROM chunks c
+          JOIN documents d ON d.id = c.document_id
+          CROSS JOIN LATERAL (
+            SELECT replace(
+              websearch_to_tsquery('pt_unaccent', %(q)s)::text, '&', '|'
+            )::tsquery AS query
+          ) q
           WHERE c.project_id = %(project_id)s
+            AND d.is_active = true
             AND c.visibility = ANY(%(visibilities)s)
             {opt_lex}
             AND q.query <> ''::tsquery

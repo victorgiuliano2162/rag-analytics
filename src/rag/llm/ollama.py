@@ -22,7 +22,7 @@ class OllamaLLM:
         model: str,
         *,
         num_ctx: int = 4096,
-        temperature: float = 0.2,
+        temperature: float = 0.0,
         keep_alive: str = "30m",
         timeout_s: float = 300.0,
     ) -> None:

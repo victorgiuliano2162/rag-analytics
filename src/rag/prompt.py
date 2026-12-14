@@ -58,11 +58,22 @@ class BuiltPrompt:
     included_chunks: list[RetrievedChunk]
 
 
+_FOLLOWUP_PREFIXES = (
+    "e ",
+    "mas e ",
+    "como faço isso",
+    "como faco isso",
+)
+_ANAPHORIC_TOKENS = frozenset(
+    {"isso", "disso", "nisso", "ele", "ela", "eles", "elas", "desse", "dessa", "nesse", "nessa"}
+)
+
+
 def contextualize_search_query(
     question: str,
     history: Sequence[ConversationTurn],
 ) -> str:
-    """Enriquece perguntas curtas de acompanhamento com o turno anterior para a busca."""
+    """Enriquece perguntas dependentes do turno anterior (elipses/anáforas) para a busca."""
     q = question.strip()
     if not history:
         return q
@@ -71,8 +82,11 @@ def contextualize_search_query(
         return q
     words = q.split()
     lower = q.lower()
-    is_followup = len(words) <= 8 or lower.startswith(
-        ("e ", "e se", "e para", "e no", "e na", "onde fica", "como faço isso", "qual o", "qual a")
+    tokens = {w.strip("?!.,:;()[]{}\"'") for w in lower.split()}
+    is_followup = (
+        len(words) <= 3
+        or lower.startswith(_FOLLOWUP_PREFIXES)
+        or bool(tokens & _ANAPHORIC_TOKENS)
     )
     if is_followup:
         return f"{last_user_turns[-1]} — {q}"
