@@ -112,6 +112,8 @@ from rag.prompt import (
     ConversationTurn,
     build_prompt,
     contextualize_search_query,
+    extract_comparison_terms,
+    merge_retrieved_chunks,
 )
 from rag.settings import Settings, get_settings
 from rag.store import (
@@ -524,8 +526,13 @@ def create_app(
             turns = [ConversationTurn(role=h.role, content=h.content) for h in payload.history[-6:]]
             search_query = contextualize_search_query(payload.question, turns)
             keywords = extract_keywords(payload.question)
+            comparison_terms = extract_comparison_terms(search_query)
+            sub_queries = [search_query, *comparison_terms] if comparison_terms else [search_query]
             try:
-                qvec = await state.embedder.aembed_one(search_query, client=state.http_client)
+                qvecs = await asyncio.gather(
+                    *(state.embedder.aembed_one(q, client=state.http_client) for q in sub_queries)
+                )
+                qvec = qvecs[0]
             except EmbeddingError as exc:
                 yield _sse_event("error", {"code": "retrieval_failed", "message": str(exc)})
                 return
@@ -537,21 +544,32 @@ def create_app(
                 doc_keys=payload.filters.doc_keys if payload.filters else None,
             )
             w_sem, w_lex = default_rrf_weights(profile)
+            per_query_top = (
+                max(3, state.settings.top_k // 2) if len(sub_queries) > 1 else state.settings.top_k
+            )
 
             try:
                 async with state.pool.connection() as conn:
-                    chunks = await search_hybrid_async(
-                        conn,
-                        search_query,
-                        qvec,
-                        n=state.settings.candidates,
-                        k=state.settings.rrf_k,
-                        top=state.settings.top_k,
-                        filters=filters,
-                        w_sem=w_sem,
-                        w_lex=w_lex,
-                        max_per_doc=state.settings.max_chunks_per_doc,
-                        expand_neighbors=True,
+                    chunk_lists = []
+                    for q_text, q_vec in zip(sub_queries, qvecs, strict=True):
+                        found = await search_hybrid_async(
+                            conn,
+                            q_text,
+                            q_vec,
+                            n=state.settings.candidates,
+                            k=state.settings.rrf_k,
+                            top=per_query_top,
+                            filters=filters,
+                            w_sem=w_sem,
+                            w_lex=w_lex,
+                            max_per_doc=state.settings.max_chunks_per_doc,
+                            expand_neighbors=True,
+                        )
+                        chunk_lists.append(found)
+                    chunks = (
+                        merge_retrieved_chunks(chunk_lists, limit=state.settings.top_k)
+                        if len(chunk_lists) > 1
+                        else chunk_lists[0]
                     )
             except Exception as exc:
                 yield _sse_event(
