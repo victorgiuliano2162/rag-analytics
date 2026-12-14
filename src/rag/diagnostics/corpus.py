@@ -1,8 +1,8 @@
 """Diagnóstico estrutural do corpus indexado de um projeto (Etapa 04 - Seção A)."""
 
-from dataclasses import dataclass, field
 import hashlib
 import re
+from dataclasses import dataclass, field
 from statistics import median
 from typing import Any
 

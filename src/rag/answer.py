@@ -1,8 +1,8 @@
 """Pós-processamento da resposta gerada: validação de citações, abstenção, Mermaid e imagens."""
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-import re
 from urllib.parse import quote
 
 from rag._typing import as_obj_list, as_str_dict

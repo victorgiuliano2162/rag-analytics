@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import psycopg
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 from rag._typing import as_str_dict
 from rag.auth.rbac import AuthenticatedUser, PermissionDeniedError, can_rotate_secrets
@@ -92,12 +92,15 @@ def get_gemini_credentials_sync(
         )
         row = cur.fetchone()
     if row is not None and app_secret_key:
-        fernet = make_fernet(app_secret_key)
-        raw_bytes = bytes(row[0])
-        api_key = fernet.decrypt(raw_bytes).decode("utf-8")
-        meta = as_str_dict(row[1])
-        model = str(meta.get("model") or env_model)
-        return (api_key, model, "db")
+        try:
+            fernet = make_fernet(app_secret_key)
+            raw_bytes = bytes(row[0])
+            api_key = fernet.decrypt(raw_bytes).decode("utf-8")
+            meta = as_str_dict(row[1])
+            model = str(meta.get("model") or env_model)
+            return (api_key, model, "db")
+        except InvalidToken:
+            pass
     if env_api_key.strip():
         return (env_api_key.strip(), env_model, "env")
     return ("", env_model, "none")
@@ -118,12 +121,15 @@ async def get_gemini_credentials_async(
         )
         row = await cur.fetchone()
     if row is not None and app_secret_key:
-        fernet = make_fernet(app_secret_key)
-        raw_bytes = bytes(row[0])
-        api_key = fernet.decrypt(raw_bytes).decode("utf-8")
-        meta = as_str_dict(row[1])
-        model = str(meta.get("model") or env_model)
-        return (api_key, model, "db")
+        try:
+            fernet = make_fernet(app_secret_key)
+            raw_bytes = bytes(row[0])
+            api_key = fernet.decrypt(raw_bytes).decode("utf-8")
+            meta = as_str_dict(row[1])
+            model = str(meta.get("model") or env_model)
+            return (api_key, model, "db")
+        except InvalidToken:
+            pass
     if env_api_key.strip():
         return (env_api_key.strip(), env_model, "env")
     return ("", env_model, "none")

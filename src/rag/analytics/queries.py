@@ -5,9 +5,9 @@ from datetime import datetime
 from typing import Any, Literal, cast
 
 import numpy as np
-from numpy.typing import NDArray
 import psycopg
 import yaml
+from numpy.typing import NDArray
 
 from rag._typing import trusted_sql
 from rag.analytics.clustering import (
@@ -135,8 +135,7 @@ async def fetch_overview_async(
             params,
         )
         by_project = [
-            {"slug": str(r[0]), "name": str(r[1]), "count": int(r[2])}
-            for r in await cur.fetchall()
+            {"slug": str(r[0]), "name": str(r[1]), "count": int(r[2])} for r in await cur.fetchall()
         ]
 
         await cur.execute(
@@ -255,12 +254,11 @@ async def fetch_question_segments_async(
 
     cluster_inputs: list[QuestionRowForCluster] = []
     for r in raw_rows:
-        emb_raw = r[2]
-        emb_arr = (
-            cast(NDArray[np.float32], np.asarray(emb_raw, dtype=np.float32))
-            if emb_raw is not None
-            else None
-        )
+        emb_raw: Any = r[2]
+        emb_arr: NDArray[np.float32] | None = None
+        if emb_raw is not None:
+            raw_vals: Any = emb_raw.to_numpy() if hasattr(emb_raw, "to_numpy") else emb_raw
+            emb_arr = cast(NDArray[np.float32], np.asarray(raw_vals, dtype=np.float32))
         cluster_inputs.append(
             QuestionRowForCluster(
                 query_id=int(r[0]),

@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import numpy as np
-from numpy.typing import NDArray
 import psycopg
+from numpy.typing import NDArray
 
 from rag._typing import as_str_dict, empty_str_dict, trusted_sql
 

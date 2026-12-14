@@ -320,9 +320,7 @@ def ingest_project(
             continue
 
         if item.source_type == "pdf":
-            report.warnings.append(
-                f"PDF '{item.rel_path}' ignorado na PoC (prefira .docx ou .md)."
-            )
+            report.warnings.append(f"PDF '{item.rel_path}' ignorado na PoC (prefira .docx ou .md).")
             continue
 
         drafts, imgs = _prepare_document_chunks(

@@ -31,13 +31,11 @@ class OllamaEmbedder:
         self.batch_size = batch_size
         self.timeout = timeout
 
-    def _to_vec(self, raw_vec: Any) -> NDArray[np.float32]:
-        arr = cast(NDArray[np.float32], np.asarray(raw_vec, dtype=np.float32))
+    def _to_vec(self, raw_vec: object) -> NDArray[np.float32]:
+        arr = cast(NDArray[np.float32], np.asarray(cast(Any, raw_vec), dtype=np.float32))
         shape: tuple[int, ...] = arr.shape
         if shape != (self.expected_dim,):
-            raise EmbeddingError(
-                f"Dimensão inválida: esperado {self.expected_dim}, obtido {shape}"
-            )
+            raise EmbeddingError(f"Dimensão inválida: esperado {self.expected_dim}, obtido {shape}")
         return arr
 
     def embed_texts(self, texts: Sequence[str]) -> list[NDArray[np.float32]]:
@@ -55,9 +53,7 @@ class OllamaEmbedder:
                     )
                     resp.raise_for_status()
                 except httpx.HTTPError as exc:
-                    raise EmbeddingError(
-                        f"Falha ao gerar embeddings no Ollama: {exc}"
-                    ) from exc
+                    raise EmbeddingError(f"Falha ao gerar embeddings no Ollama: {exc}") from exc
                 data = as_str_dict(resp.json())
                 raw_vectors = as_obj_list(data.get("embeddings"))
                 if len(raw_vectors) != len(batch):
