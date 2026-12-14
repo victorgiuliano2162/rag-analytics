@@ -328,7 +328,7 @@ onMounted(async () => {
     <div v-if="infoMsg" class="alert-success" style="margin-bottom: 1rem">{{ infoMsg }}</div>
 
     <!-- ABA 1: GEMINI -->
-    <section v-if="activeTab === 'gemini'" class="card" style="max-width: 680px">
+    <section v-if="activeTab === 'gemini'" class="card">
       <h3 style="margin: 0 0 0.25rem">Chave da API Gemini</h3>
       <p class="field-hint" style="margin: 0 0 1rem">
         Armazenada de forma criptografada e aplicada imediatamente, sem reiniciar o servidor.
@@ -434,7 +434,7 @@ onMounted(async () => {
     </section>
 
     <!-- ABA 2: ORIGEM DOS DOCUMENTOS (LOCAL / NUVEM) -->
-    <section v-if="activeTab === 'storage'" class="card" style="max-width: 740px">
+    <section v-if="activeTab === 'storage'" class="card">
       <h3 style="margin: 0 0 0.25rem">Origem dos documentos</h3>
       <p class="field-hint" style="margin: 0 0 1rem">
         Defina onde ficam os arquivos de cada projeto. Credenciais de nuvem são criptografadas ao salvar.
@@ -587,72 +587,53 @@ onMounted(async () => {
 
     <!-- ABA 3: AUDITORIA -->
     <section v-if="activeTab === 'audit'" class="card">
-      <h3 style="margin-top: 0">Trilha de Auditoria Administrativa</h3>
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Autor</th>
-            <th>Ação</th>
-            <th>Alvo</th>
-            <th>Detalhes</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="auditLogs.length === 0">
-            <td colspan="5" style="color: var(--text-muted)">Nenhum evento registrado ainda.</td>
-          </tr>
-          <tr v-for="log in auditLogs" :key="log.id">
-            <td style="font-size: 0.82rem">{{ new Date(log.created_at).toLocaleString("pt-BR") }}</td>
-            <td>{{ log.actor_email ?? "sistema" }}</td>
-            <td><code>{{ log.action }}</code></td>
-            <td>{{ log.target_type }}:{{ log.target_id }}</td>
-            <td style="font-size: 0.8rem"><code>{{ JSON.stringify(log.details) }}</code></td>
-          </tr>
-        </tbody>
-      </table>
+      <h3 style="margin: 0 0 0.9rem">Registros de auditoria</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Autor</th>
+              <th>Ação</th>
+              <th>Alvo</th>
+              <th>Detalhes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="auditLogs.length === 0">
+              <td colspan="5" style="color: var(--text-muted)">Nenhum evento registrado ainda.</td>
+            </tr>
+            <tr v-for="log in auditLogs" :key="log.id">
+              <td class="field-hint tabular-nums" style="white-space: nowrap">
+                {{ new Date(log.created_at).toLocaleString("pt-BR") }}
+              </td>
+              <td>{{ log.actor_email ?? "sistema" }}</td>
+              <td><code>{{ log.action }}</code></td>
+              <td>{{ log.target_type }}:{{ log.target_id }}</td>
+              <td class="audit-details"><code>{{ JSON.stringify(log.details) }}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-.tabs-bar {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.5rem;
-  flex-wrap: wrap;
-}
-.tab-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 0.5rem 0.9rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.tab-btn.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-  border-color: var(--primary);
-}
 .status-box {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
   font-size: 0.88rem;
 }
-.lbl {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.86rem;
-  font-weight: 600;
+.audit-details {
+  font-size: 0.8rem;
+  max-width: 420px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 </style>

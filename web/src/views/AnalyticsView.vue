@@ -256,17 +256,6 @@ const maxDocCitations = computed(() => {
   return Math.max(...topDocs.value.map((d) => d.citations), 1);
 });
 
-const maxWordFreq = computed(() => {
-  if (words.value.length === 0) return 1;
-  return Math.max(...words.value.map((w) => w.frequency), 1);
-});
-
-function wordFontSize(freq: number): string {
-  const ratio = freq / maxWordFreq.value;
-  const px = Math.round(13 + ratio * 18);
-  return `${px}px`;
-}
-
 function wordColor(w: WordCloudItem): string {
   if (!colorByAbstention.value) return "var(--primary)";
   const rate = w.frequency > 0 ? w.abstained_count / w.frequency : 0;
@@ -290,7 +279,7 @@ onMounted(async () => {
   <div class="page-container">
     <div class="page-header">
       <div>
-        <h2 style="margin: 0">Analytics</h2>
+        <h2 style="margin: 0">Dashboard</h2>
         <p class="page-subtitle">Desempenho das respostas, temas frequentes e lacunas</p>
       </div>
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
@@ -650,43 +639,18 @@ onMounted(async () => {
       </div>
     </template>
 
-    <!-- ABA 2: TEMAS E LACUNAS -->
-    <div v-else-if="activeView === 'insights'" class="analytics-two-col">
-      <section class="card">
-        <div class="chart-header">
-          <div>
-            <h3 style="margin: 0">Termos mais buscados</h3>
-            <span class="field-hint">Clique em um termo para filtrar os dados</span>
-          </div>
-          <label style="font-size: 0.8rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer">
+    <!-- ABA 2: TEMAS E LACUNAS (UNIFICADO) -->
+    <section v-else-if="activeView === 'insights'" class="card">
+      <div class="chart-header">
+        <div>
+          <h3 style="margin: 0">Temas e lacunas</h3>
+          <span class="field-hint">Selecione um termo para filtrar os grupos de dúvidas e identificar lacunas</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap">
+          <label style="font-size: 0.8rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer; color: var(--text-muted)">
             <input v-model="colorByAbstention" type="checkbox" />
-            Colorir por lacuna
+            Destacar lacunas
           </label>
-        </div>
-
-        <div v-if="words.length === 0" class="empty-box">
-          Nenhum termo registrado para os filtros atuais.
-        </div>
-
-        <div v-else class="wordcloud-cloud">
-          <button
-            v-for="w in words"
-            :key="w.term"
-            type="button"
-            class="word-pill"
-            :class="{ selected: filterTerm === w.term }"
-            :style="{ fontSize: wordFontSize(w.frequency), color: wordColor(w) }"
-            :title="`${w.term}: ${w.frequency}x (${w.abstained_count} sem resposta)`"
-            @click="toggleWordFilter(w.term)"
-          >
-            {{ w.term }}
-          </button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="chart-header">
-          <h3 style="margin: 0">Grupos de dúvidas</h3>
           <div style="display: flex; gap: 0.35rem; flex-wrap: wrap">
             <button
               type="button"
@@ -714,43 +678,60 @@ onMounted(async () => {
             </button>
           </div>
         </div>
+      </div>
 
-        <div v-if="segments.length === 0" class="empty-box">
-          Nenhuma pergunta encontrada neste período.
-        </div>
+      <!-- Faixa de termos (merge com a lista abaixo) -->
+      <div v-if="words.length > 0" class="terms-strip">
+        <button
+          v-for="w in words"
+          :key="w.term"
+          type="button"
+          class="term-chip"
+          :class="{ selected: filterTerm === w.term }"
+          :style="colorByAbstention ? { borderColor: wordColor(w), color: wordColor(w) } : {}"
+          :title="`${w.term}: ${w.frequency}x (${w.abstained_count} sem resposta)`"
+          @click="toggleWordFilter(w.term)"
+        >
+          <span>{{ w.term }}</span>
+          <span class="term-count tabular-nums">{{ w.frequency }}</span>
+        </button>
+      </div>
 
-        <div v-else class="segments-list">
-          <div v-for="seg in segments" :key="seg.cluster_id" class="segment-item">
-            <div class="segment-head" @click="toggleCluster(seg.cluster_id)">
-              <div>
-                <strong>{{ seg.representative_question }}</strong>
-                <div class="field-hint" style="margin-top: 0.15rem">
-                  {{ seg.top_projects.join(", ") }}
-                </div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0">
-                <span class="badge badge-primary tabular-nums">{{ seg.count }}x</span>
-                <span v-if="seg.abstention_rate > 0" class="badge badge-warn tabular-nums">
-                  {{ seg.abstention_rate }}% lacuna
-                </span>
-                <span v-if="seg.negative_feedback_rate > 0" class="badge badge-danger tabular-nums">
-                  {{ seg.negative_feedback_rate }}% neg.
-                </span>
+      <div v-if="segments.length === 0" class="empty-box">
+        Nenhuma pergunta encontrada para os filtros selecionados.
+      </div>
+
+      <div v-else class="segments-list" style="max-height: none; margin-top: 1rem">
+        <div v-for="seg in segments" :key="seg.cluster_id" class="segment-item">
+          <div class="segment-head" @click="toggleCluster(seg.cluster_id)">
+            <div>
+              <strong>{{ seg.representative_question }}</strong>
+              <div class="field-hint" style="margin-top: 0.15rem">
+                {{ seg.top_projects.join(", ") }}
               </div>
             </div>
-
-            <ul v-if="expandedClusters.has(seg.cluster_id)" class="segment-samples">
-              <li v-for="smp in seg.sample_questions" :key="smp.query_id">
-                “{{ smp.question }}”
-                <span class="field-hint">
-                  — {{ smp.project_slug }} · {{ new Date(smp.created_at).toLocaleDateString("pt-BR") }}
-                </span>
-              </li>
-            </ul>
+            <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0">
+              <span class="badge badge-primary tabular-nums">{{ seg.count }}x</span>
+              <span v-if="seg.abstention_rate > 0" class="badge badge-warn tabular-nums">
+                {{ seg.abstention_rate }}% lacuna
+              </span>
+              <span v-if="seg.negative_feedback_rate > 0" class="badge badge-danger tabular-nums">
+                {{ seg.negative_feedback_rate }}% neg.
+              </span>
+            </div>
           </div>
+
+          <ul v-if="expandedClusters.has(seg.cluster_id)" class="segment-samples">
+            <li v-for="smp in seg.sample_questions" :key="smp.query_id">
+              “{{ smp.question }}”
+              <span class="field-hint">
+                — {{ smp.project_slug }} · {{ new Date(smp.created_at).toLocaleDateString("pt-BR") }}
+              </span>
+            </li>
+          </ul>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <!-- ABA 3: HISTÓRICO -->
     <section v-else class="card">
@@ -995,33 +976,42 @@ onMounted(async () => {
   color: var(--text-muted);
   font-size: 0.88rem;
 }
-.wordcloud-cloud {
+.terms-strip {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem 0.75rem;
-  padding: 1.25rem;
-  min-height: 220px;
+  gap: 0.45rem;
+  padding: 0.85rem;
   background: var(--surface-alt);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
-.word-pill {
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-  font-weight: 600;
-  padding: 0.15rem 0.45rem;
-  border-radius: 6px;
-  transition: transform 140ms ease, background-color 140ms ease;
-}
-.word-pill:hover {
-  transform: scale(1.06);
+.term-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
-.word-pill.selected {
+.term-chip:hover {
   border-color: var(--primary);
+  color: var(--primary);
+}
+.term-chip.selected {
   background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+.term-count {
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 .seg-active {
   border-color: var(--primary);

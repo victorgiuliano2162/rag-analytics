@@ -29,7 +29,8 @@ async function renderDiagram(): Promise<void> {
     svgHtml.value = DOMPurify.sanitize(svg, {
       USE_PROFILES: { svg: true, svgFilters: true, html: true },
       ADD_TAGS: ["foreignObject", "style"],
-      ADD_ATTR: ["dominant-baseline", "text-anchor"],
+      ADD_ATTR: ["dominant-baseline", "text-anchor", "xmlns"],
+      HTML_INTEGRATION_POINTS: { foreignobject: true },
     });
   } catch {
     renderError.value = true;
