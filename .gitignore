@@ -26,3 +26,6 @@ web/.vite/
 .vscode/
 .idea/
 .DS_Store
+
+# Documentação local do corpus
+corpus/rag-analytics/
