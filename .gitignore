@@ -29,3 +29,5 @@ web/.vite/
 
 # Documentação local do corpus
 corpus/rag-analytics/
+
+print
