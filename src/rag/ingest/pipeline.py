@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,6 +58,7 @@ class ProjectManifest:
     description: str = ""
     default_visibility: Visibility = "public"
     internal_heading_patterns: list[str] = field(default_factory=empty_str_list)
+    internal_path_patterns: list[str] = field(default_factory=empty_str_list)
     documents: list[ManifestDocEntry] = field(default_factory=_empty_manifest_docs)
 
 
@@ -111,16 +113,25 @@ def load_manifest(project_dir: Path, fallback_slug: str) -> ProjectManifest:
     def_vis_raw = str(proj_raw.get("default_visibility") or "public").lower()
     def_vis: Visibility = "internal" if def_vis_raw == "internal" else "public"
     patterns = [str(p) for p in as_obj_list(proj_raw.get("internal_heading_patterns"))]
+    path_patterns = [str(p) for p in as_obj_list(proj_raw.get("internal_path_patterns"))]
+    compiled_path_patterns = [re.compile(p) for p in path_patterns]
 
     entries: list[ManifestDocEntry] = []
     for raw_item in as_obj_list(raw.get("documents")):
         item = as_str_dict(raw_item)
-        vis_str = str(item.get("visibility") or def_vis).lower()
-        vis: Visibility = "internal" if vis_str == "internal" else "public"
+        canonical = str(item["canonical"]).replace("\\", "/")
+        raw_vis = item.get("visibility")
+        if raw_vis is not None:
+            vis_str = str(raw_vis).lower()
+            vis: Visibility = "internal" if vis_str == "internal" else "public"
+        elif any(pat.search(canonical) for pat in compiled_path_patterns):
+            vis = "internal"
+        else:
+            vis = def_vis
         entries.append(
             ManifestDocEntry(
                 doc_key=str(item["id"]),
-                canonical=str(item["canonical"]).replace("\\", "/"),
+                canonical=canonical,
                 title=str(item.get("title") or ""),
                 visibility=vis,
                 ignore=[str(ig).replace("\\", "/") for ig in as_obj_list(item.get("ignore"))],
@@ -132,6 +143,7 @@ def load_manifest(project_dir: Path, fallback_slug: str) -> ProjectManifest:
         description=description,
         default_visibility=def_vis,
         internal_heading_patterns=patterns,
+        internal_path_patterns=path_patterns,
         documents=entries,
     )
 
@@ -192,10 +204,17 @@ def build_inventory(
             for loser_rel, _, _ in sorted_grp[1:]:
                 auto_winners[loser_rel] = winner_rel
 
+    compiled_path_patterns = [re.compile(p) for p in manifest.internal_path_patterns]
+
     items: list[InventoryItem] = []
     for rel, fpath, stype in discovered:
         fhash = _sha256_file(fpath)
         size = fpath.stat().st_size
+        inferred_vis: Visibility = (
+            "internal"
+            if any(pat.search(rel) for pat in compiled_path_patterns)
+            else manifest.default_visibility
+        )
         if rel in canonical_by_path:
             entry = canonical_by_path[rel]
             title = entry.title or _infer_title(fpath, entry.doc_key)
@@ -219,7 +238,7 @@ def build_inventory(
                     rel_path=rel,
                     abs_path=fpath,
                     source_type=stype,
-                    visibility=manifest.default_visibility,
+                    visibility=inferred_vis,
                     size_bytes=size,
                     file_hash=fhash,
                     ignored=True,
@@ -234,7 +253,7 @@ def build_inventory(
                     rel_path=rel,
                     abs_path=fpath,
                     source_type=stype,
-                    visibility=manifest.default_visibility,
+                    visibility=inferred_vis,
                     size_bytes=size,
                     file_hash=fhash,
                     ignored=True,
@@ -250,7 +269,7 @@ def build_inventory(
                     rel_path=rel,
                     abs_path=fpath,
                     source_type=stype,
-                    visibility=manifest.default_visibility,
+                    visibility=inferred_vis,
                     size_bytes=size,
                     file_hash=fhash,
                 )
