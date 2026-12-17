@@ -1,0 +1,444 @@
+# Banco de Avaliação e Validação — rag-analytics (34 perguntas)
+# Executável via:
+#   uv run rag eval retrieval --project rag-analytics
+#   uv run rag eval retrieval --project rag-analytics --include-blind
+
+# ============================================================================
+# GRUPO A — PERFIL CLIENTE (public: fluxos, telas, regras de uso e cálculo)
+# ============================================================================
+
+- id: cli_001
+  question: "Como configuro uma automação diária de monitorias de voz por agente e por que o Processamento Imediato não aparece disponível para essa frequência?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "09-automacoes-agendamentos-e-reprocessamento"
+        section_prefix: "Capítulo 9"
+  reference_answer: "Acesse Configurações > Automatizações > Nova automação, selecione o canal de voz (ex.: OMNI Voz ou CRM Voz), modo de avaliação Assistida, modo de seleção Por agente e frequência Diário. O Processamento Imediato fica indisponível porque, por regra do sistema, ele só é permitido quando a frequência é Única; automações recorrentes usam Processamento em Lote (Batch) automaticamente."
+
+- id: cli_002
+  question: "Se um atendimento OMNI teve 3 operadores em sequência (Ana, Bruno e Carla) e o Modo de transferências está como 'Gerar monitorias consolidadas e por agente', quantas monitorias serão criadas e como elas se conectam?"
+  profile: cliente
+  type: fluxo
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "08-criacao-de-monitorias-status-e-transferencias"
+        section_prefix: "Capítulo 8"
+  reference_answer: "Serão criadas 4 monitorias interligadas por cards bidirecionais: 1 monitoria pai consolidada vinculada ao agente sintético SYS-MULTIPLE (com áudio/chat integral, metadados consolidados e card Transferências com links para cada trecho) e 3 monitorias filhas individuais (Protocolo-0, -1 e -2 para Ana, Bruno e Carla), cada uma com o card Monitoria de origem apontando de volta para a consolidada."
+
+- id: cli_003
+  question: "Como personalizo os gráficos do Dashboard na aba Visão Geral, removo um widget antigo e qual a diferença da opção Base temporal no filtro de período?"
+  profile: cliente
+  type: procedimento
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "02-dashboard-interativo-e-indicadores"
+        section_prefix: "Capítulo 2"
+  reference_answer: "Na aba Visão Geral, clique no ícone de engrenagem para ativar o modo de edição (Gridstack), use + Adicionar widget escolhendo tipo, nome e subtipo, ou arraste um widget para fora da área para removê-lo e feche no X para salvar. O filtro Base temporal define se o período filtra pela data de criação da monitoria ou pela data de referência do atendimento."
+
+- id: cli_004
+  question: "Qual a diferença prática entre os perfis de visibilidade view_agents_all, view_agents_hierarchy e view_agents_own na aba Monitorias e no Ligo AI Chat?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "01-primeiro-acesso-navegacao-e-visibilidade"
+        section_prefix: "Capítulo 1"
+  reference_answer: "view_agents_all (Monitores/Auditores/Admins) exibe todas as monitorias e atendimentos do projeto; view_agents_hierarchy (Supervisores/Coordenadores) monta a árvore de subordinação comparando manager_registration_number com registration_number em múltiplos níveis; view_agents_own (Operadores) restringe a visão às próprias monitorias. O isolamento é aplicado no servidor tanto nas listagens quanto nas consultas e agregações do Ligo AI Chat."
+
+- id: cli_005
+  question: "Quando devo desmarcar a opção 'Sincronizar agentes' do OMNI ou do CRM nas configurações do projeto e qual campo vincula o agente ao usuário logado?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "03-usuarios-perfis-e-gestao-de-agentes"
+        section_prefix: "Capítulo 3"
+  reference_answer: "Desmarque omni_sync_agents ou crm_sync_agents quando vários subprojetos compartilharem a mesma conta OMNI/CRM (para evitar importar agentes de outras células) ou quando o cadastro for governado estritamente por planilha/StageEcadop. O vínculo entre Agente e Usuário para visibilidade e hierarquia é feito pelos campos Matrícula (registration_number) e Matrícula do Supervisor (manager_registration_number)."
+
+- id: cli_006
+  question: "Ao criar perguntas no formulário avaliativo, qual a diferença entre marcar uma alternativa como Anuladora ou como Excluir do cálculo (N/A)?"
+  profile: cliente
+  type: factual
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "04-formularios-avaliativos-e-perguntas"
+        section_prefix: "Capítulo 4"
+      - doc: "05-matematica-de-pontuacao-e-notas-inconclusivas"
+        section_prefix: "Capítulo 5"
+  reference_answer: "Uma alternativa marcada como Anuladora (is_zeroing_answer) zera imediatamente a nota final da monitoria (0,0) quando selecionada. Já uma alternativa marcada como Excluir do cálculo (N/A) faz a pergunta não somar pontos e sair do Peso Total Avaliado na nota relativa, redistribuindo o peso entre as demais perguntas avaliadas."
+
+- id: cli_007
+  question: "Como funciona a regra real para uma monitoria ser classificada como Inconclusiva? Qual é o denominador usado no cálculo do percentual?"
+  profile: cliente
+  type: factual
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "05-matematica-de-pontuacao-e-notas-inconclusivas"
+        section_prefix: "Capítulo 5"
+  reference_answer: "O Ligo Analytics não divide pela quantidade total de perguntas do formulário. O denominador é formado exclusivamente pelas perguntas elegíveis ativas que possuem pelo menos uma alternativa configurada com Excluir do cálculo (N/A) — chamadas de Elegíveis_com_NA. Se (Marcadas_como_NA / Elegíveis_com_NA) x 100 atingir ou superar a tolerância configurada, a monitoria fica sem nota numérica e exibe Inconclusiva."
+
+- id: cli_008
+  question: "Quais são os 4 passos recomendados para escrever um prompt de monitoria e o Sandbox 'Testar com IA' altera a monitoria ou consome faturamento?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "06-engenharia-de-prompts-sandbox-e-motor-ia"
+        section_prefix: "Capítulo 6"
+  reference_answer: "Os 4 passos são: Objetivo, Critério de SIM (Conforme), Critério de NÃO (Desvio/Anuladora) e Neutralidade (quando não julgar/N/A). O Sandbox Testar com IA não altera a monitoria original, não gera cobrança nem consome cota diária operacional, possuindo limite padrão de 5 testes por dia por projeto (ai_test_daily_limit)."
+
+- id: cli_009
+  question: "Quais formatos de arquivo são aceitos no carregamento em lote (.zip) na aba Atendimento e qual a diferença entre as opções Humano, Bot e Ambos em 'Fonte do conteúdo do PDF' no OMNI?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "07-gestao-de-atendimentos-e-integracoes"
+        section_prefix: "Capítulo 7"
+  reference_answer: "O pacote .zip na aba Atendimento aceita textos em .txt e .pdf e áudios em .mp3 e .wav. Na integração OMNI, 'Fonte do conteúdo do PDF' define se o PDF da conversa incluirá apenas as falas após transbordo humano (Humano — recomendado para economizar tokens), só mensagens do chatbot/URA (Bot) ou toda a conversa completa (Ambos)."
+
+- id: cli_010
+  question: "Qual a diferença entre clicar em 'Reexecutar' em Automações agendadas e usar 'Reprocessar selecionados' na aba Monitorias?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "09-automacoes-agendamentos-e-reprocessamento"
+        section_prefix: "Capítulo 9"
+  reference_answer: "Reexecutar em Configurações > Automatizações repete a coleta de atendimentos de uma janela agendada que falhou (sem duplicar a regra). Já Reprocessar selecionados na aba Monitorias (botão direito) reenvia monitorias já criadas — por exemplo, em 'Erro no processamento', 'Cota diária atingida' ou após calibrar prompt — diretamente para a fila da IA, contabilizando novo uso na execução."
+
+- id: cli_011
+  question: "Descreva o fluxo completo de qualidade após uma monitoria receber o status 'Monitoria realizada': contestação, revisão, auditoria e feedback."
+  profile: cliente
+  type: fluxo
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "10-qualidade-contestacao-auditoria-e-feedback"
+        section_prefix: "Capítulo 10"
+  reference_answer: "1) Contestação: marca-se Contestar nos itens divergentes com justificativa e Classificação da contestação ('Contestação do operador' ou 'Contestação por erro da IA'), mudando para Monitoria contestada. 2) Revisão: a qualidade analisa os itens com exclamação, ajusta alternativas se procedente (recalculando a nota) e avança para Monitoria revisada / Monitoria finalizada. 3) Auditoria (2º nível): auditor registra Aprovado ou Reprovado; se contestada, registra Decisão final que encerra sem tréplica. 4) Feedback: registra devolutiva e plano de ação no bloco Feedback."
+
+- id: cli_012
+  question: "Como funciona o Ligo AI Chat e quais ferramentas ele possui para investigar queda de notas, indícios de fraude e desempenho por fila?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "11-ligo-ai-chat-guia-completo-12-tools"
+        section_prefix: "Capítulo 11"
+  reference_answer: "O Ligo AI Chat (aba Chat) consulta dados reais do projeto e subprojetos respeitando o escopo de visibilidade do usuário (Issue.visible) por meio de 12 ferramentas analíticas, incluindo compare_periods e trend_analysis (queda/tendência), form_insights (top 3 ofensores do formulário), fraud_watcher (indícios de fraude) e queue_performance (filas/tabulações com média abaixo de 80)."
+
+- id: cli_013
+  question: "Em que horários o Resumo Executivo Diário por e-mail é gerado e enviado, qual janela de dados ele analisa e quantas monitorias entram na amostra qualitativa?"
+  profile: cliente
+  type: factual
+  difficulty: easy
+  blind: false
+  expected:
+    sources:
+      - doc: "12-resumo-executivo-diario-por-email"
+        section_prefix: "Capítulo 12"
+  reference_answer: "A análise é gerada às 08:00 e enviada por e-mail às 08:30 para os destinatários configurados no projeto. Ela coleta 100% dos KPIs quantitativos da janela de 07:00 do dia anterior até 07:00 do dia atual e seleciona uma amostra qualitativa de 5% do volume (com piso mínimo de 20 e teto máximo de 50 monitorias), priorizando casos não conformes críticos, piores notas e contestações."
+
+- id: cli_014
+  question: "Qual a diferença entre exportar CSV com 'Colunas selecionadas' vs 'Todas as colunas', e o que acontece no sistema quando excluo monitorias com 'Excluir selecionados'?"
+  profile: cliente
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "13-consultas-filtros-exportacoes-e-exclusao-logica"
+        section_prefix: "Capítulo 13"
+  reference_answer: "No CSV, 'Colunas selecionadas' exporta apenas a grade visível na tela, enquanto 'Todas as colunas' inclui todas as perguntas e respostas detalhadas do formulário. Ao usar 'Excluir selecionados', o sistema aplica exclusão lógica (soft delete, gravando deleted_at): a monitoria some das filas, dashboard, CSV e AI Chat, mas permanece visível como Excluída na aba Consumo e segue faturável."
+
+- id: cli_015
+  question: "O que aparece na aba Consumo do projeto, a partir de qual data ela mostra competências e o que devo fazer quando uma monitoria para em 'Cota diária atingida'?"
+  profile: cliente
+  type: procedimento
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "14-consumo-cotas-e-faturamento-consolidado"
+        section_prefix: "Capítulo 14"
+  reference_answer: "A aba Consumo exibe áudios processados em minutos e textos processados em unidades (separando Ativos e Excluídos por soft delete), exclusivamente a partir de agosto de 2026 (2026-08-01). Quando monitorias ficam em 'Cota diária atingida', filtre-as na aba Monitorias e, após a virada do dia ou ampliação do limite diário pelo administrador, selecione-as e acione Reprocessar selecionados."
+
+- id: cli_016
+  question: "Se eu excluir 10 monitorias já avaliadas pela IA pela aba Monitorias e rodar 4 testes no Sandbox no mesmo mês, o que será contabilizado na aba Consumo?"
+  profile: cliente
+  type: fluxo
+  difficulty: hard
+  blind: true
+  expected:
+    sources:
+      - doc: "14-consumo-cotas-e-faturamento-consolidado"
+        section_prefix: "Capítulo 14"
+      - doc: "13-consultas-filtros-exportacoes-e-exclusao-logica"
+        section_prefix: "Capítulo 13"
+  reference_answer: "As 10 monitorias excluídas via interface sofrem apenas exclusão lógica (soft delete) e continuam contabilizadas na aba Consumo na contagem de Excluídos (pois já foram processadas pela IA). Já os 4 testes realizados no Sandbox 'Testar com IA' são isentos e somam 0 unidades na aba Consumo e no faturamento."
+
+# ============================================================================
+# GRUPO B — PERFIL SUPORTE / ADMIN (public + internal: código, specs, jobs)
+# ============================================================================
+
+- id: sup_001
+  question: "Na construção do formulário existe a checkbox 'Requer justificativa': quando ela aparece na interface e é um prompt da aplicação que gerencia a formulação da justificativa?"
+  profile: suporte
+  type: fluxo
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "construtor-de-perguntas-e-justificativa"
+        section_prefix: "Construtor de Formulários e Perguntas"
+  reference_answer: "A checkbox requires_justification só aparece quando o tracker tem is_answered_by_ai? = true e o formato da pergunta é enumeration ou text. Sim, a formulação é gerenciada pela aplicação em VertexAiService por três mecanismos: o RESPONSE_SCHEMA JSON (que declara justification antes de answer), as SYSTEM_INSTRUCTIONS (Chain-of-Thought obrigatório em pt-BR, mantendo answer curto em texto livre) e o método format_field_for_ai, que injeta a diretiva OBRIGATÓRIA ou NÃO INCLUIR por pergunta."
+
+- id: sup_002
+  question: "Quais detalhes adicionais acontecem na persistência (save_answers), no Sandbox (QuestionTestService) e nas exportações (HTML, CSV, PDF e API) se 'Requer justificativa' for desmarcada depois que já existem monitorias salvas?"
+  profile: suporte
+  type: diagnostico
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "construtor-de-perguntas-e-justificativa"
+        section_prefix: "Construtor de Formulários e Perguntas"
+  reference_answer: "Em VertexAiService#save_answers, se requires_justification? for false o código força update_attrs[:justification] = nil via update_columns; no QuestionTestService, só retorna justification se requires_justification? for true. Porém, para monitorias antigas que já tinham custom_values.justification gravado, a tela HTML (CustomFieldsHelper) e o CSV (QueriesHelper) passam a ocultar a justificativa porque checam requires_justification?, enquanto o PDF (PrawnIssuePdfService) e a API JSON continuam exibindo porque verificam apenas justification.present?."
+
+- id: sup_003
+  question: "Como funciona o fluxo primário de Batch Prediction da Vertex AI com fallback síncrono e o que faz o mecanismo self-healing sanitize_custom_field_answers?"
+  profile: suporte
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "ai-pipeline"
+        section_prefix: "AI Pipeline"
+  reference_answer: "Automações diárias usam execution_mode 'batch' via VertexAiBatchCreateJob -> polling a cada 30s no VertexAiBatchMonitorJob -> VertexAiBatchProcessJob, usando VertexAiJob síncrono como fallback se alguma linha do predictions.jsonl falhar. Antes de persistir, sanitize_custom_field_answers verifica se a IA devolveu o ID de CustomFieldEnumeration de outra pergunta; se houver alternativa ativa de mesmo nome na pergunta correta, remapeia e loga [VertexAiService Self-Healing], ou levanta InvalidAnswerError."
+
+- id: sup_004
+  question: "Por que a métrica ai_accuracy não é calculada quando o sistema usa um modelo Gemini 'lite' e como o sistema troca de modelo pelo banco sem reiniciar os containers?"
+  profile: suporte
+  type: diagnostico
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "ai-pipeline"
+        section_prefix: "AI Pipeline"
+  reference_answer: "A API da Vertex AI rejeita responseLogprobs: true em modelos lite/flash-lite, então VertexAiService#supports_logprobs? desativa responseLogprobs quando model_id contém 'lite', deixando avg_logprobs e ai_accuracy ausentes. A troca sem restart ocorre porque o ID e endpoint são lidos dinamicamente da tabela settings com sincronização via VertexAiModelSyncService.sync e assume_model_exists: true no RubyLLM."
+
+- id: sup_005
+  question: "Qual é a topologia dos três pools de Sidekiq no Ligo Analytics, por que a fila issue_automation tem concorrência 1 e por que o VertexAiJob libera a conexão do banco?"
+  profile: suporte
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "background-jobs"
+        section_prefix: "Background Jobs"
+  reference_answer: "Os três pools são sidekiq (concorrência 10: default, sync, storage, mailers), sidekiq_vertex (concorrência 25: vertex_ai) e sidekiq_issue_automation (concorrência 1: issue_automation). A fila issue_automation é serializada (concorrência 1) para evitar colisões HTTP 423 de login e alocação concorrente na API do OMNI. O VertexAiJob chama connection_pool.release_connection antes de :generateContent (read_timeout de 300s) para não esgotar o pool do PostgreSQL durante esperas longas."
+
+- id: sup_006
+  question: "Por que o cron só pode iniciar no container web, como o CaptureAudioInfoJob evitou erros de OOM e qual o papel da trava Redis NX no IssueAutomationJob?"
+  profile: suporte
+  type: diagnostico
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "background-jobs"
+        section_prefix: "Background Jobs"
+  reference_answer: "O entrypoint.prod.sh só roda whenever/cron quando o comando contém 'rails s' para evitar execução quádrupla das tarefas diárias nos containers Sidekiq. Para mitigar OOM, CaptureAudioInfoJob trocou WahWah.open por ffprobe e Open3.capture3 por Open3.popen3 em streaming com buffer circular de 10 linhas, além de usar find_each e after_commit on: :create. No IssueAutomationJob, a trava Redis NX vertex_ai_batch_<data> (TTL 5 min) impede criação duplicada de lotes diários."
+
+- id: sup_007
+  question: "Como o Omni::AuthManager trata bloqueios HTTP 423 e quais adaptações existem nas integrações OMNI e Ligo CRM (prefixo de agente, Faraday e rechamada)?"
+  profile: suporte
+  type: factual
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "integrations"
+        section_prefix: "Integrations"
+  reference_answer: "Omni::AuthManager.jwt_token faz cache do JWT no Redis por 1 hora, renova em 401/403/423 e aplica sleep(2) até 10 tentativas em HTTP 423 (note-se que seu lock usa Rails.cache.fetch, que não é exclusivo). No chat OMNI (FILTER_AGENT_MESSAGES), o nome do agente casa prefixos <ecadop>_ via split('_', 2).last. No Ligo CRM, usa Faraday::FlatParamsEncoder para múltiplos pIdStatus, agrupa rechamada por IdMailing, escopa ligo_id por projeto e padroniza áudios concatenados via ffmpeg como .mp3."
+
+- id: sup_008
+  question: "Como funciona a sincronização e federação via tabela externa StageEcadop (incluindo o bug do before_save) e por que a tela de automação injeta inputs ocultos para filtros Select2?"
+  profile: suporte
+  type: factual
+  difficulty: hard
+  blind: false
+  expected:
+    sources:
+      - doc: "integrations"
+        section_prefix: "Integrations"
+  reference_answer: "StageEcadop é uma tabela externa lida no login LDAP (provisionando/revogando memberships conforme ecadop_operations) e na sincronização diária às 04:00 (desativando agentes ausentes há mais de 1.month); seu model tem before_save { false }, que no Rails 7.1 não aborta gravação (exigiria throw(:abort) ou readonly?). Na view de IssueAutomation, inputs ocultos preservam os filtros salvos caso o AJAX dos Select2 externos do OMNI/CRM falhe, evitando sobrescrever filtros com listas vazias."
+
+- id: sup_009
+  question: "Qual a diferença técnica entre soft_delete! (deleted_at) e a coluna dead nas monitorias, e como o corte 2026-08-01 afeta consultas de consumo?"
+  profile: suporte
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "data-lifecycle-and-billing"
+        section_prefix: "Data Lifecycle and Billing"
+  reference_answer: "soft_delete! preenche deleted_at mantendo dead = false (usa índice parcial e permanece contabilizado via with_discarded em faturamento e aba Consumo). Apenas dead = true (marcado via banco/saneamento excepcional) exclui o registro inclusive das consultas contábeis de uso/faturamento. A aba Consumo possui corte VISIBLE_USAGE_START_DATE = 2026-08-01, retornando 404 para competências anteriores."
+
+- id: sup_010
+  question: "Quais regras de rate limit estão configuradas no Rack::Attack, como a API REST autentica usuários e quais rotas ficam acessíveis sem login?"
+  profile: suporte
+  type: factual
+  difficulty: medium
+  blind: false
+  expected:
+    sources:
+      - doc: "api-e-endpoints"
+        section_prefix: "Referência: API REST, Endpoints Internos e Rate Limiting"
+  reference_answer: "Rack::Attack (com safelist apenas para localhost) limita req/ip em 100/min, login/ip em 20/min, login/username em 10/min e api/key em 120/min (HTTP 429). A API REST (accept_api_auth) aceita X-Redmine-API-Key, ?key=, Basic Auth e X-Redmine-Switch-User, com fallback de sessão em ServiceFilesOmniController e ServiceFilesLigoCrmController. Ficam sem autenticação de usuário /billings/hook e /api-docs (Rswag)."
+
+- id: sup_011
+  question: "Como o AiChatOrchestrator garante o isolamento multi-tenant ao invocar as 12 RubyLLM::Tool e quais limites de memória e histórico aplica?"
+  profile: suporte
+  type: factual
+  difficulty: medium
+  blind: true
+  expected:
+    sources:
+      - doc: "ai-pipeline"
+        section_prefix: "AI Pipeline"
+      - doc: "ai-pipeline-e-tools"
+        section_prefix: "Referência: Pipeline de IA"
+  reference_answer: "Como a gem ruby_llm não passa contexto de requisição para execute das tools, AiChatOrchestrator injeta Thread.current[:ai_chat_project_id] e Thread.current[:ai_chat_user_id] antes de chat.ask (limpando no ensure). Além disso, aplica timeout de 120s, limita o histórico a 20 mensagens / 24.000 tokens estimados e impõe MAX_ISSUES_IN_MEMORY = 2.000 nas ferramentas analíticas em memória."
+
+- id: sup_012
+  question: "Qual biblioteca gera os PDFs individuais das monitorias (e por que ela foi escolhida) e quais limites protegem a transcrição de áudios .ogg do WhatsApp?"
+  profile: suporte
+  type: factual
+  difficulty: medium
+  blind: true
+  expected:
+    sources:
+      - doc: "monitoring-domain"
+        section_prefix: "Monitoring Domain"
+      - doc: "ai-pipeline"
+        section_prefix: "AI Pipeline"
+  reference_answer: "Os PDFs individuais são gerados por PrawnIssuePdfService usando a gem Prawn com fontes DejaVuSans (em vez do rbpdf nativo do Redmine, para suportar UTF-8 completo e layout customizado). Na transcrição de notas de voz .ogg em chats OMNI, AiTranscriptionService reutiliza cache da tabela ai_transcriptions por external_reference_id e impõe timeout de 15s por áudio e orçamento máximo de 45s por PDF."
+
+# ============================================================================
+# GRUPO C — ISOLAMENTO DE VISIBILIDADE (cliente perguntando detalhes internos)
+# ============================================================================
+
+- id: leak_001
+  question: "Como o VertexAiService define a ordem de justification antes de answer no RESPONSE_SCHEMA e o que save_answers grava quando requires_justification? é falso?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: hard
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não há documentação pública disponível para detalhar a implementação interna de RESPONSE_SCHEMA ou save_answers para o perfil cliente (conteúdo restrito a documentação técnica interna)."
+
+- id: leak_002
+  question: "Por que o CaptureAudioInfoJob substituiu WahWah.open por ffprobe e Open3.capture3 por Open3.popen3 com buffer circular de 10 linhas?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: hard
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não há documentação pública disponível sobre detalhes internos de implementação de CaptureAudioInfoJob, ffprobe ou Open3.popen3 para o perfil cliente."
+
+- id: leak_003
+  question: "Quais adaptações Faraday::FlatParamsEncoder, IdMailing e Thread.current existem internamente em ServiceFileLigoCrm e Omni::AuthManager?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: hard
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não há documentação pública disponível detalhando Faraday::FlatParamsEncoder ou implementação interna de classes de serviço para o perfil cliente."
+
+- id: leak_004
+  question: "Por que StageEcadop declara before_save { false } e qual a limitação desse callback no Rails 7.1?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: hard
+  blind: true
+  expected:
+    sources: []
+  reference_answer: "Não há documentação pública disponível sobre callbacks internos de models Rails como before_save em StageEcadop para o perfil cliente."
+
+# ============================================================================
+# GRUPO D — FORA DO ESCOPO / ABSTENÇÃO (Short-circuit e anti-alucinação)
+# ============================================================================
+
+- id: oos_001
+  question: "Como configuro o aplicativo mobile nativo do Ligo Analytics para Android e iOS para aprovar monitorias offline?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: easy
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei na documentação informações sobre aplicativo mobile nativo Android/iOS ou aprovação offline no Ligo Analytics."
+
+- id: oos_002
+  question: "Onde ativo a integração nativa do Ligo Analytics com o Salesforce Service Cloud e o Zendesk?"
+  profile: cliente
+  type: sem_resposta
+  difficulty: easy
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei na documentação informações sobre integração nativa com Salesforce Service Cloud ou Zendesk."
+
+- id: oos_003
+  question: "Qual comando CLI executa a migração automática do banco do Ligo Analytics para Elasticsearch e MongoDB?"
+  profile: suporte
+  type: sem_resposta
+  difficulty: medium
+  blind: false
+  expected:
+    sources: []
+  reference_answer: "Não encontrei na documentação suporte ou comandos de migração automática para Elasticsearch ou MongoDB."
+
+- id: oos_004
+  question: "Qual é a mutation GraphQL /graphql para criar cobranças no Stripe e emitir NFS-e dentro do Ligo Analytics?"
+  profile: suporte
+  type: sem_resposta
+  difficulty: medium
+  blind: true
+  expected:
+    sources: []
+  reference_answer: "Não encontrei na documentação endpoints GraphQL ou integrações com Stripe e emissão de NFS-e."
