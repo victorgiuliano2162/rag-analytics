@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
 import DOMPurify from "dompurify";
+import { onMounted, ref, watch } from "vue";
+import { useTheme } from "../composables/useTheme";
 
 const props = defineProps<{
   code: string;
   title: string;
 }>();
 
+const { theme } = useTheme();
 const showRaw = ref(false);
 const svgHtml = ref("");
 const renderError = ref(false);
@@ -21,9 +23,7 @@ async function renderDiagram(): Promise<void> {
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: "strict",
-      theme: window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "default",
+      theme: theme.value === "dark" ? "dark" : "default",
     });
     const { svg } = await mermaid.render(`${uniqueId}_${Date.now()}`, props.code);
     svgHtml.value = DOMPurify.sanitize(svg, {
@@ -51,7 +51,7 @@ onMounted(() => {
 });
 
 watch(
-  () => props.code,
+  () => [props.code, theme.value],
   () => {
     void renderDiagram();
   },
@@ -59,24 +59,34 @@ watch(
 </script>
 
 <template>
-  <div class="diagram-card">
-    <div class="diagram-header">
-      <span class="diagram-title">📊 {{ title }}</span>
-      <div class="diagram-actions">
+  <div
+    class="mt-4 rounded-xl border border-[#E2E8F0] dark:border-[#26334D] bg-[#F8FAFC] dark:bg-[#0B0F1A]/80 overflow-hidden"
+  >
+    <div
+      class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#E2E8F0] dark:border-[#26334D] bg-white/80 dark:bg-[#151E31]"
+    >
+      <span class="text-xs font-semibold text-[#1B2559] dark:text-[#F8FAFC] flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#2563EB]"></span>
+        {{ title }}
+      </span>
+      <div class="flex items-center gap-1.5">
         <button
           v-if="!renderError"
           type="button"
-          class="btn-ghost btn-sm"
+          class="ui-btn-ghost ui-btn-sm"
           @click="showRaw = !showRaw"
         >
           {{ showRaw ? "Ver diagrama" : "Ver código" }}
         </button>
-        <button type="button" class="btn-ghost btn-sm" @click="copyCode">
+        <button type="button" class="ui-btn-ghost ui-btn-sm" @click="copyCode">
           {{ copied ? "Copiado!" : "Copiar" }}
         </button>
       </div>
     </div>
-    <pre v-if="showRaw" class="diagram-raw"><code>{{ code }}</code></pre>
-    <div v-else class="diagram-svg" v-html="svgHtml"></div>
+    <pre
+      v-if="showRaw"
+      class="m-0 p-3.5 text-xs overflow-x-auto text-[#334155] dark:text-[#CBD5E1]"
+    ><code>{{ code }}</code></pre>
+    <div v-else class="p-4 overflow-x-auto flex justify-center" v-html="svgHtml"></div>
   </div>
 </template>

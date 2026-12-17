@@ -138,69 +138,89 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="page-container">
-    <div class="page-header">
+  <div class="max-w-7xl mx-auto px-4 lg:px-8 py-7 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 style="margin: 0">Projetos</h2>
-        <p class="page-subtitle">Selecione um projeto para gerenciar origem e documentação indexada</p>
+        <h2 class="text-2xl font-bold m-0">Projetos</h2>
+        <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mt-1 mb-0">
+          Selecione um projeto para gerenciar origem e documentação indexada
+        </p>
       </div>
-      <button type="button" class="btn" @click="openCreateModal">
+      <button type="button" class="ui-btn" @click="openCreateModal">
         + Novo projeto
       </button>
     </div>
 
-    <div v-if="errorMsg" class="alert-error" style="margin-bottom: 1rem">{{ errorMsg }}</div>
-    <div v-if="infoMsg" class="alert-success" style="margin-bottom: 1rem">{{ infoMsg }}</div>
+    <div v-if="errorMsg" class="ui-alert-error">{{ errorMsg }}</div>
+    <div v-if="infoMsg" class="ui-alert-success">{{ infoMsg }}</div>
 
     <!-- CARDS DE PROJETOS -->
-    <section class="projects-cards">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <button
         v-for="p in projects"
         :key="p.slug"
         type="button"
-        class="card card-interactive project-card"
-        :class="{ active: selectedProject?.slug === p.slug }"
+        class="ui-card p-5 text-left flex flex-col gap-2 transition cursor-pointer hover:border-[#2563EB]/60"
+        :class="
+          selectedProject?.slug === p.slug
+            ? '!border-[#2563EB] dark:!border-[#3B82F6] ring-2 ring-[#2563EB]/15'
+            : ''
+        "
         @click="selectProject(p)"
       >
-        <div class="project-card-top">
-          <strong class="project-card-title">{{ p.name }}</strong>
-          <span class="badge badge-primary">{{ p.source_kind.toUpperCase() }}</span>
+        <div class="flex items-center justify-between gap-2 w-full">
+          <strong class="text-[15px] font-semibold text-[#1B2559] dark:text-[#F8FAFC] truncate">
+            {{ p.name }}
+          </strong>
+          <span class="ui-badge ui-badge-primary shrink-0">{{ p.source_kind.toUpperCase() }}</span>
         </div>
-        <code class="field-hint">{{ p.slug }}</code>
-        <div class="project-card-stats tabular-nums">
-          <span><strong>{{ p.public_docs_count }}</strong> públicos</span>
-          <span><strong>{{ p.internal_docs_count }}</strong> internos</span>
+        <code class="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">{{ p.slug }}</code>
+        <div
+          class="flex items-center gap-4 mt-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] text-xs text-[#64748B] dark:text-[#94A3B8] tabular-nums w-full"
+        >
+          <span>
+            <strong class="text-[#1B2559] dark:text-[#F8FAFC]">{{ p.public_docs_count }}</strong> públicos
+          </span>
+          <span>
+            <strong class="text-[#1B2559] dark:text-[#F8FAFC]">{{ p.internal_docs_count }}</strong> internos
+          </span>
         </div>
       </button>
 
-      <button type="button" class="card project-card-add" @click="openCreateModal">
-        <strong>+ Novo projeto</strong>
-        <span class="field-hint">Cadastrar base de documentação</span>
+      <button
+        type="button"
+        class="rounded-2xl border-2 border-dashed border-[#CBD5E1] dark:border-[#26334D] p-5 flex flex-col items-center justify-center gap-1.5 text-center text-[#475569] dark:text-[#94A3B8] hover:border-[#2563EB] hover:text-[#2563EB] hover:bg-[#EFF6FF]/60 dark:hover:bg-[#2563EB]/10 transition cursor-pointer min-h-[126px]"
+        @click="openCreateModal"
+      >
+        <strong class="text-sm font-semibold">+ Novo projeto</strong>
+        <span class="text-xs">Cadastrar base de documentação</span>
       </button>
     </section>
 
     <!-- DETALHES DO PROJETO SELECIONADO -->
-    <section v-if="selectedProject" class="card" style="margin-top: 1.25rem">
-      <div class="detail-header">
+    <section v-if="selectedProject" class="ui-card p-6 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap">
-            <h3 style="margin: 0">{{ selectedProject.name }}</h3>
-            <span class="badge badge-primary">{{ selectedProject.source_kind.toUpperCase() }}</span>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 class="text-xl font-bold m-0">{{ selectedProject.name }}</h3>
+            <span class="ui-badge ui-badge-primary">{{ selectedProject.source_kind.toUpperCase() }}</span>
           </div>
-          <span class="field-hint"><code>{{ selectedProject.slug }}</code></span>
+          <code class="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1 inline-block">
+            {{ selectedProject.slug }}
+          </code>
         </div>
 
-        <div class="detail-actions">
+        <div class="flex flex-wrap items-center gap-2">
           <RouterLink
             v-if="auth.canRotateSecrets"
             :to="`/admin/settings?tab=storage&project=${selectedProject.slug}`"
-            class="btn-ghost"
+            class="ui-btn-secondary no-underline"
           >
             Configurar origem
           </RouterLink>
           <button
             type="button"
-            class="btn"
+            class="ui-btn"
             :disabled="reindexStatus?.status === 'running'"
             @click="triggerReindex(false)"
           >
@@ -208,7 +228,7 @@ onMounted(() => {
           </button>
           <button
             type="button"
-            class="btn-ghost"
+            class="ui-btn-secondary"
             :disabled="reindexStatus?.status === 'running'"
             @click="triggerReindex(true)"
           >
@@ -217,7 +237,7 @@ onMounted(() => {
           <button
             v-if="auth.canDeleteProjects"
             type="button"
-            class="btn-danger"
+            class="ui-btn-danger"
             @click="removeProject(selectedProject)"
           >
             Excluir
@@ -225,257 +245,177 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="documents.length === 0" class="steps-guide">
-        <div class="step-item done">
-          <span class="step-num">1</span>
+      <div
+        v-if="documents.length === 0"
+        class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl border border-[#E2E8F0] dark:border-[#26334D] bg-[#F8FAFC] dark:bg-[#0B0F1A]"
+      >
+        <div class="flex items-start gap-3">
+          <span
+            class="w-6 h-6 rounded-full bg-[#ECFDF5] dark:bg-[#059669]/20 text-[#059669] dark:text-[#34D399] text-xs font-bold flex items-center justify-center shrink-0"
+          >
+            1
+          </span>
           <div>
-            <strong>Projeto criado</strong>
-            <div class="field-hint">Estrutura inicial pronta.</div>
+            <strong class="text-sm block">Projeto criado</strong>
+            <div class="text-xs text-[#64748B] dark:text-[#94A3B8]">Estrutura inicial pronta.</div>
           </div>
         </div>
-        <div class="step-item active">
-          <span class="step-num">2</span>
+        <div class="flex items-start gap-3">
+          <span
+            class="w-6 h-6 rounded-full bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center shrink-0"
+          >
+            2
+          </span>
           <div>
-            <strong>Origem ({{ selectedProject.source_kind.toUpperCase() }})</strong>
-            <div class="field-hint">
+            <strong class="text-sm block">Origem ({{ selectedProject.source_kind.toUpperCase() }})</strong>
+            <div class="text-xs text-[#64748B] dark:text-[#94A3B8]">
               Aponte a pasta local ou bucket.
               <RouterLink
                 v-if="auth.canRotateSecrets"
                 :to="`/admin/settings?tab=storage&project=${selectedProject.slug}`"
-                style="color: var(--primary); font-weight: 500"
+                class="text-[#2563EB] dark:text-[#60A5FA] font-medium hover:underline"
               >
                 Configurar agora
               </RouterLink>
             </div>
           </div>
         </div>
-        <div class="step-item">
-          <span class="step-num">3</span>
+        <div class="flex items-start gap-3">
+          <span
+            class="w-6 h-6 rounded-full bg-white dark:bg-[#151E31] border border-[#CBD5E1] dark:border-[#26334D] text-[#64748B] text-xs font-bold flex items-center justify-center shrink-0"
+          >
+            3
+          </span>
           <div>
-            <strong>Sincronizar e consultar</strong>
-            <div class="field-hint">Clique em "Sincronizar" para indexar os arquivos.</div>
+            <strong class="text-sm block">Sincronizar e consultar</strong>
+            <div class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Clique em "Sincronizar" para indexar os arquivos.
+            </div>
           </div>
         </div>
       </div>
 
-      <div v-if="reindexStatus && reindexStatus.status !== 'idle'" class="status-banner">
+      <div
+        v-if="reindexStatus && reindexStatus.status !== 'idle'"
+        class="rounded-xl border border-[#E2E8F0] dark:border-[#26334D] bg-[#F8FAFC] dark:bg-[#0B0F1A] px-4 py-3 text-sm"
+      >
         Indexação: <strong>{{ reindexStatus.status }}</strong>
         <template v-if="reindexStatus.status === 'completed'">
           — {{ reindexStatus.ingested_docs }} documento(s) atualizado(s), {{ reindexStatus.total_chunks }} trechos.
           <button
             type="button"
-            class="btn-ghost btn-sm"
-            style="margin-left: 0.6rem"
+            class="ui-btn-ghost ui-btn-sm ml-2"
             @click="openProjectInChat(selectedProject.slug)"
           >
             Abrir no Chat
           </button>
         </template>
         <template v-if="reindexStatus.error">
-          — <span style="color: var(--danger)">{{ reindexStatus.error }}</span>
+          — <span class="text-[#DC2626] dark:text-[#F87171]">{{ reindexStatus.error }}</span>
         </template>
       </div>
 
-      <h4 style="margin: 1.35rem 0 0.7rem">Documentos indexados ({{ documents.length }})</h4>
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Documento</th>
-              <th>Formato</th>
-              <th>Visibilidade</th>
-              <th>Trechos</th>
-              <th>Atualizado em</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="documents.length === 0">
-              <td colspan="5" style="color: var(--text-muted)">
-                Nenhum documento indexado ainda.
-              </td>
-            </tr>
-            <tr v-for="doc in documents" :key="doc.id">
-              <td>
-                <strong>{{ doc.title }}</strong>
-                <div class="field-hint">{{ doc.source_path }}</div>
-              </td>
-              <td><code>{{ doc.source_type }}</code></td>
-              <td>
-                <span
-                  class="badge"
-                  :class="doc.visibility === 'internal' ? 'badge-warn' : 'badge-success'"
-                >
-                  {{ doc.visibility === "internal" ? "Interno" : "Público" }}
-                </span>
-              </td>
-              <td class="tabular-nums">{{ doc.chunk_count }}</td>
-              <td class="field-hint tabular-nums">
-                {{ new Date(doc.ingested_at).toLocaleString("pt-BR") }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div>
+        <h4 class="text-sm font-semibold m-0 mb-3">Documentos indexados ({{ documents.length }})</h4>
+        <div class="overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-[#1E293B]">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr
+                class="border-b border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#151E31] text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]"
+              >
+                <th class="px-4 py-3">Documento</th>
+                <th class="px-4 py-3">Formato</th>
+                <th class="px-4 py-3">Visibilidade</th>
+                <th class="px-4 py-3">Trechos</th>
+                <th class="px-4 py-3">Atualizado em</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+              <tr v-if="documents.length === 0">
+                <td colspan="5" class="px-4 py-6 text-center text-[#64748B] dark:text-[#94A3B8]">
+                  Nenhum documento indexado ainda.
+                </td>
+              </tr>
+              <tr
+                v-for="doc in documents"
+                :key="doc.id"
+                class="hover:bg-[#F8FAFC]/80 dark:hover:bg-[#151E31]/60 transition"
+              >
+                <td class="px-4 py-3">
+                  <strong class="font-medium text-[#1B2559] dark:text-[#F8FAFC]">
+                    {{ doc.title }}
+                  </strong>
+                  <div class="text-xs text-[#64748B] dark:text-[#94A3B8]">{{ doc.source_path }}</div>
+                </td>
+                <td class="px-4 py-3"><code class="text-xs">{{ doc.source_type }}</code></td>
+                <td class="px-4 py-3">
+                  <span
+                    class="ui-badge"
+                    :class="doc.visibility === 'internal' ? 'ui-badge-warn' : 'ui-badge-success'"
+                  >
+                    {{ doc.visibility === "internal" ? "Interno" : "Público" }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 tabular-nums">{{ doc.chunk_count }}</td>
+                <td class="px-4 py-3 text-xs text-[#64748B] dark:text-[#94A3B8] tabular-nums">
+                  {{ new Date(doc.ingested_at).toLocaleString("pt-BR") }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <!-- MODAL CARD DE CADASTRO DE PROJETO -->
-    <div v-if="showCreateModal" class="modal-backdrop" @click.self="showCreateModal = false">
-      <form class="modal-card" @submit.prevent="createProject">
-        <div class="modal-header">
+    <div v-if="showCreateModal" class="ui-modal-backdrop" @click.self="showCreateModal = false">
+      <form class="ui-modal-card" @submit.prevent="createProject">
+        <div
+          class="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-[#E2E8F0] dark:border-[#1E293B]"
+        >
           <div>
-            <h3 style="margin: 0">Novo projeto</h3>
-            <span class="field-hint">Crie um espaço isolado para sua documentação</span>
+            <h3 class="text-lg font-semibold m-0">Novo projeto</h3>
+            <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Crie um espaço isolado para sua documentação
+            </span>
           </div>
-          <button type="button" class="btn-ghost btn-sm" @click="showCreateModal = false">
+          <button type="button" class="ui-btn-ghost ui-btn-sm" @click="showCreateModal = false">
             Fechar
           </button>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.9rem">
-          <label class="lbl">
+        <div class="space-y-4">
+          <label class="ui-label">
             Nome do projeto
-            <input v-model="newName" class="input" placeholder="ERP Financeiro" required autofocus />
+            <input v-model="newName" class="ui-input" placeholder="ERP Financeiro" required autofocus />
           </label>
-          <label class="lbl">
+          <label class="ui-label">
             Identificador (slug)
             <input
               v-model="newSlug"
-              class="input"
+              class="ui-input"
               placeholder="erp-financeiro"
               pattern="^[a-z0-9][a-z0-9-]*$"
               required
               @input="slugEdited = true"
             />
-            <span class="field-hint">Gerado automaticamente a partir do nome.</span>
+            <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Gerado automaticamente a partir do nome.
+            </span>
           </label>
-          <label class="lbl">
+          <label class="ui-label">
             Descrição
-            <input v-model="newDesc" class="input" placeholder="Opcional" />
+            <input v-model="newDesc" class="ui-input" placeholder="Opcional" />
           </label>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.35rem">
-          <button type="button" class="btn-ghost" @click="showCreateModal = false">
+        <div class="flex justify-end gap-2.5 mt-6 pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+          <button type="button" class="ui-btn-ghost" @click="showCreateModal = false">
             Cancelar
           </button>
-          <button type="submit" class="btn">Criar projeto</button>
+          <button type="submit" class="ui-btn">Criar projeto</button>
         </div>
       </form>
     </div>
   </div>
 </template>
-
-<style scoped>
-.projects-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 0.95rem;
-}
-.project-card {
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 1.1rem;
-}
-.project-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-}
-.project-card-title {
-  font-size: 0.95rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.project-card-stats {
-  display: flex;
-  gap: 0.85rem;
-  margin-top: 0.35rem;
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-.project-card-stats strong {
-  color: var(--text);
-}
-.project-card-add {
-  border-style: dashed;
-  background: transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  cursor: pointer;
-  color: var(--text-secondary);
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-.project-card-add:hover {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-.detail-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-}
-.detail-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.steps-guide {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.85rem;
-  margin-top: 1.1rem;
-  padding: 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-}
-.step-item {
-  display: flex;
-  gap: 0.7rem;
-  align-items: flex-start;
-}
-.step-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.76rem;
-  font-weight: 700;
-  flex-shrink: 0;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  color: var(--text-muted);
-}
-.step-item.done .step-num {
-  background: var(--success-soft);
-  border-color: transparent;
-  color: var(--success);
-}
-.step-item.active .step-num {
-  background: var(--primary);
-  border-color: transparent;
-  color: #ffffff;
-}
-.status-banner {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  font-size: 0.86rem;
-}
-</style>

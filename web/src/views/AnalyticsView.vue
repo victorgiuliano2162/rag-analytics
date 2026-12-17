@@ -276,26 +276,33 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="page-container">
-    <div class="page-header">
+  <div class="max-w-7xl mx-auto px-4 lg:px-8 py-7 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 style="margin: 0">Dashboard</h2>
-        <p class="page-subtitle">Desempenho das respostas, temas frequentes e lacunas</p>
+        <h2 class="text-2xl font-bold m-0">Dashboard</h2>
+        <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mt-1 mb-0">
+          Desempenho das respostas, temas frequentes e lacunas
+        </p>
       </div>
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
-        <button type="button" class="btn-ghost" @click="exportEvalYaml">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button type="button" class="ui-btn-secondary" @click="exportEvalYaml">
           Exportar YAML
         </button>
-        <button type="button" class="btn" :disabled="loading" @click="refreshAll">
+        <button type="button" class="ui-btn" :disabled="loading" @click="refreshAll">
           {{ loading ? "Atualizando..." : "Atualizar" }}
         </button>
       </div>
     </div>
 
     <!-- FILTROS COMPACTOS -->
-    <section class="card filter-panel">
-      <div class="filter-primary">
-        <select v-model="preset" class="select filter-select" aria-label="Período" @change="preset !== 'custom' && refreshAll()">
+    <section class="ui-card p-4 space-y-3.5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select
+          v-model="preset"
+          class="ui-select w-auto min-w-[165px]"
+          aria-label="Período"
+          @change="preset !== 'custom' && refreshAll()"
+        >
           <option value="7d">Últimos 7 dias</option>
           <option value="30d">Últimos 30 dias</option>
           <option value="90d">Últimos 90 dias</option>
@@ -303,56 +310,66 @@ onMounted(async () => {
           <option value="custom">Personalizado</option>
         </select>
 
-        <select v-model="filterProject" class="select filter-select" aria-label="Projeto" @change="refreshAll()">
+        <select
+          v-model="filterProject"
+          class="ui-select w-auto min-w-[180px]"
+          aria-label="Projeto"
+          @change="refreshAll()"
+        >
           <option value="">Todos os projetos</option>
           <option v-for="p in projects" :key="p.slug" :value="p.slug">{{ p.name }}</option>
         </select>
 
         <input
           v-model="filterTerm"
-          class="input filter-search"
+          class="ui-input flex-1 min-w-[200px]"
           placeholder="Filtrar por termo..."
           @keyup.enter="refreshAll()"
         />
 
         <button
           type="button"
-          class="btn-ghost"
+          class="ui-btn-secondary"
           @click="showAdvancedFilters = !showAdvancedFilters"
         >
           Mais filtros
-          <span v-if="activeAdvancedCount > 0" class="badge badge-primary">{{ activeAdvancedCount }}</span>
+          <span v-if="activeAdvancedCount > 0" class="ui-badge ui-badge-primary">
+            {{ activeAdvancedCount }}
+          </span>
         </button>
 
-        <button v-if="hasAnyFilter" type="button" class="btn-ghost" @click="clearFilters">
+        <button v-if="hasAnyFilter" type="button" class="ui-btn-ghost" @click="clearFilters">
           Limpar
         </button>
       </div>
 
-      <div v-if="preset === 'custom' || showAdvancedFilters" class="filter-advanced">
+      <div
+        v-if="preset === 'custom' || showAdvancedFilters"
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3.5 border-t border-[#E2E8F0] dark:border-[#1E293B]"
+      >
         <template v-if="preset === 'custom'">
-          <label class="lbl">
+          <label class="ui-label">
             De
-            <input v-model="customFrom" type="date" class="input" @change="refreshAll()" />
+            <input v-model="customFrom" type="date" class="ui-input" @change="refreshAll()" />
           </label>
-          <label class="lbl">
+          <label class="ui-label">
             Até
-            <input v-model="customTo" type="date" class="input" @change="refreshAll()" />
+            <input v-model="customTo" type="date" class="ui-input" @change="refreshAll()" />
           </label>
         </template>
 
-        <label class="lbl">
+        <label class="ui-label">
           Agrupamento
-          <select v-model="granularity" class="select" @change="refreshAll()">
+          <select v-model="granularity" class="ui-select" @change="refreshAll()">
             <option value="day">Por dia</option>
             <option value="week">Por semana</option>
             <option value="month">Por mês</option>
           </select>
         </label>
 
-        <label class="lbl">
+        <label class="ui-label">
           Perfil
-          <select v-model="filterRole" class="select" @change="refreshAll()">
+          <select v-model="filterRole" class="ui-select" @change="refreshAll()">
             <option value="">Todos</option>
             <option value="cliente">Cliente</option>
             <option value="suporte">Suporte</option>
@@ -360,9 +377,9 @@ onMounted(async () => {
           </select>
         </label>
 
-        <label class="lbl">
+        <label class="ui-label">
           Status
-          <select v-model="filterStatus" class="select" @change="refreshAll()">
+          <select v-model="filterStatus" class="ui-select" @change="refreshAll()">
             <option value="">Todos</option>
             <option value="answered">Respondidas</option>
             <option value="abstained">Sem resposta</option>
@@ -370,9 +387,9 @@ onMounted(async () => {
           </select>
         </label>
 
-        <label class="lbl">
+        <label class="ui-label">
           Feedback
-          <select v-model="filterFeedback" class="select" @change="refreshAll()">
+          <select v-model="filterFeedback" class="ui-select" @change="refreshAll()">
             <option value="">Todos</option>
             <option value="positive">Positivo</option>
             <option value="negative">Negativo</option>
@@ -380,9 +397,9 @@ onMounted(async () => {
           </select>
         </label>
 
-        <label class="lbl">
+        <label class="ui-label">
           Provedor
-          <select v-model="filterProvider" class="select" @change="refreshAll()">
+          <select v-model="filterProvider" class="ui-select" @change="refreshAll()">
             <option value="">Todos</option>
             <option value="gemini">Gemini</option>
             <option value="ollama">Ollama</option>
@@ -393,52 +410,84 @@ onMounted(async () => {
     </section>
 
     <!-- KPI CARDS -->
-    <section v-if="overview" class="kpi-grid">
-      <div class="card kpi-card">
-        <span class="kpi-label">Total de perguntas</span>
-        <strong class="kpi-val tabular-nums">{{ overview.total_queries }}</strong>
-        <span class="field-hint">{{ overview.unique_users }} usuário(s) único(s)</span>
+    <section v-if="overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="ui-card p-5 flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+          Total de perguntas
+        </span>
+        <strong class="text-3xl font-bold text-[#1B2559] dark:text-[#F8FAFC] tabular-nums">
+          {{ overview.total_queries }}
+        </strong>
+        <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+          {{ overview.unique_users }} usuário(s) único(s)
+        </span>
       </div>
 
-      <div class="card kpi-card">
-        <span class="kpi-label">Taxa de resposta</span>
-        <strong class="kpi-val tabular-nums">{{ answeredRate }}%</strong>
-        <div class="kpi-bar">
-          <div class="kpi-bar-fill" :style="{ width: `${answeredRate}%`, background: 'var(--primary)' }"></div>
+      <div class="ui-card p-5 flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+          Taxa de resposta
+        </span>
+        <strong class="text-3xl font-bold text-[#1B2559] dark:text-[#F8FAFC] tabular-nums">
+          {{ answeredRate }}%
+        </strong>
+        <div class="h-1.5 w-full rounded-full bg-[#F1F5F9] dark:bg-[#1E293B] overflow-hidden my-0.5">
+          <div
+            class="h-full rounded-full bg-[#2563EB] dark:bg-[#3B82F6] transition-all"
+            :style="{ width: `${answeredRate}%` }"
+          ></div>
         </div>
-        <span class="field-hint">{{ overview.abstention_rate }}% lacunas · {{ overview.error_rate }}% erros</span>
+        <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+          {{ overview.abstention_rate }}% lacunas · {{ overview.error_rate }}% erros
+        </span>
       </div>
 
-      <div class="card kpi-card">
-        <span class="kpi-label">Aprovação</span>
-        <strong class="kpi-val tabular-nums">
+      <div class="ui-card p-5 flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">Aprovação</span>
+        <strong class="text-3xl font-bold text-[#1B2559] dark:text-[#F8FAFC] tabular-nums">
           {{ overview.approval_rate !== null ? `${overview.approval_rate}%` : "—" }}
         </strong>
-        <div v-if="overview.approval_rate !== null" class="kpi-bar">
-          <div class="kpi-bar-fill" :style="{ width: `${overview.approval_rate}%`, background: 'var(--success)' }"></div>
+        <div
+          v-if="overview.approval_rate !== null"
+          class="h-1.5 w-full rounded-full bg-[#F1F5F9] dark:bg-[#1E293B] overflow-hidden my-0.5"
+        >
+          <div
+            class="h-full rounded-full bg-[#059669] dark:bg-[#34D399] transition-all"
+            :style="{ width: `${overview.approval_rate}%` }"
+          ></div>
         </div>
-        <span class="field-hint">{{ overview.positive_feedback }} positivas · {{ overview.negative_feedback }} negativas</span>
+        <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+          {{ overview.positive_feedback }} positivas · {{ overview.negative_feedback }} negativas
+        </span>
       </div>
 
-      <div class="card kpi-card">
-        <span class="kpi-label">Latência mediana</span>
-        <strong class="kpi-val tabular-nums">
+      <div class="ui-card p-5 flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+          Latência mediana
+        </span>
+        <strong class="text-3xl font-bold text-[#1B2559] dark:text-[#F8FAFC] tabular-nums">
           {{ overview.p50_total_ms !== null ? `${overview.p50_total_ms} ms` : "—" }}
         </strong>
-        <span class="field-hint">
+        <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
           Primeiro token: {{ overview.p50_ttft_ms !== null ? `${overview.p50_ttft_ms} ms` : "—" }}
         </span>
       </div>
     </section>
 
-    <!-- ABAS DE VISUALIZAÇÃO (ELIMINA EMPILHAMENTO) -->
-    <div style="margin-bottom: 1.15rem">
-      <div class="segmented-tabs" role="tablist">
+    <!-- ABAS DE VISUALIZAÇÃO -->
+    <div>
+      <div
+        class="inline-flex rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] p-1 gap-1"
+        role="tablist"
+      >
         <button
           type="button"
           role="tab"
-          class="segmented-tab"
-          :class="{ active: activeView === 'charts' }"
+          class="px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer"
+          :class="
+            activeView === 'charts'
+              ? 'bg-[#2563EB] text-white shadow-xs'
+              : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1B2559] dark:hover:text-[#F8FAFC]'
+          "
           @click="activeView = 'charts'"
         >
           Gráficos
@@ -446,8 +495,12 @@ onMounted(async () => {
         <button
           type="button"
           role="tab"
-          class="segmented-tab"
-          :class="{ active: activeView === 'insights' }"
+          class="px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer"
+          :class="
+            activeView === 'insights'
+              ? 'bg-[#2563EB] text-white shadow-xs'
+              : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1B2559] dark:hover:text-[#F8FAFC]'
+          "
           @click="activeView = 'insights'"
         >
           Temas e lacunas
@@ -455,8 +508,12 @@ onMounted(async () => {
         <button
           type="button"
           role="tab"
-          class="segmented-tab"
-          :class="{ active: activeView === 'history' }"
+          class="px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer"
+          :class="
+            activeView === 'history'
+              ? 'bg-[#2563EB] text-white shadow-xs'
+              : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1B2559] dark:hover:text-[#F8FAFC]'
+          "
           @click="activeView = 'history'"
         >
           Histórico ({{ queriesPage.total }})
@@ -466,25 +523,40 @@ onMounted(async () => {
 
     <!-- ABA 1: GRÁFICOS -->
     <template v-if="activeView === 'charts'">
-      <section class="card" style="margin-bottom: 1.25rem">
-        <div class="chart-header">
+      <section class="ui-card p-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
           <div>
-            <h3 style="margin: 0">Evolução de consultas</h3>
-            <span class="field-hint">Volume respondido versus perguntas sem resposta no período</span>
+            <h3 class="text-base font-semibold m-0">Evolução de consultas</h3>
+            <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Volume respondido versus perguntas sem resposta no período
+            </span>
           </div>
-          <div class="chart-legend">
-            <span class="legend-item"><i class="dot" style="background: var(--primary)"></i> Respondidas</span>
-            <span class="legend-item"><i class="dot" style="background: var(--warn)"></i> Sem resposta</span>
+          <div class="flex items-center gap-4 text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <span class="inline-flex items-center gap-1.5">
+              <i class="w-2.5 h-2.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6] inline-block"></i>
+              Respondidas
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <i class="w-2.5 h-2.5 rounded-full bg-[#D97706] dark:bg-[#FBBF24] inline-block"></i>
+              Sem resposta
+            </span>
           </div>
         </div>
 
-        <div v-if="series.length === 0" class="empty-box">
+        <div
+          v-if="series.length === 0"
+          class="rounded-xl border border-dashed border-[#E2E8F0] dark:border-[#26334D] py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]"
+        >
           Sem dados suficientes para exibir o gráfico neste período.
         </div>
 
-        <div v-else class="svg-chart-wrap">
-          <svg :viewBox="`0 0 ${chartW} ${chartH}`" class="svg-chart" role="img" aria-label="Gráfico de evolução de consultas">
-            <!-- Linhas horizontais de grade -->
+        <div v-else class="space-y-3">
+          <svg
+            :viewBox="`0 0 ${chartW} ${chartH}`"
+            class="w-full h-auto max-h-[260px]"
+            role="img"
+            aria-label="Gráfico de evolução de consultas"
+          >
             <g v-for="tick in yTicks" :key="tick">
               <line
                 :x1="padL"
@@ -504,11 +576,10 @@ onMounted(async () => {
               </text>
             </g>
 
-            <!-- Barras empilhadas -->
             <g
               v-for="bar in seriesBars"
               :key="bar.idx"
-              class="chart-bar-group"
+              class="cursor-pointer"
               @mouseenter="hoveredBarIdx = bar.idx"
               @mouseleave="hoveredBarIdx = null"
             >
@@ -544,27 +615,44 @@ onMounted(async () => {
             </g>
           </svg>
 
-          <div v-if="hoveredBarIdx !== null && seriesBars[hoveredBarIdx]" class="chart-tooltip tabular-nums">
+          <div
+            v-if="hoveredBarIdx !== null && seriesBars[hoveredBarIdx]"
+            class="inline-flex flex-wrap items-center gap-3 rounded-lg border border-[#E2E8F0] dark:border-[#26334D] bg-[#F8FAFC] dark:bg-[#0B0F1A] px-3 py-1.5 text-xs tabular-nums"
+          >
             <strong>{{ seriesBars[hoveredBarIdx]!.label }}</strong>
             <span>{{ seriesBars[hoveredBarIdx]!.total }} total</span>
-            <span style="color: var(--primary)">{{ seriesBars[hoveredBarIdx]!.answered }} respondidas</span>
-            <span style="color: var(--warn)">{{ seriesBars[hoveredBarIdx]!.abstained }} sem resposta</span>
+            <span class="text-[#2563EB] dark:text-[#60A5FA]">
+              {{ seriesBars[hoveredBarIdx]!.answered }} respondidas
+            </span>
+            <span class="text-[#D97706] dark:text-[#FBBF24]">
+              {{ seriesBars[hoveredBarIdx]!.abstained }} sem resposta
+            </span>
           </div>
         </div>
       </section>
 
-      <div class="analytics-two-col">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- DONUT CHART -->
-        <section class="card">
-          <h3 style="margin: 0 0 0.2rem">Distribuição de resultados</h3>
-          <span class="field-hint">Proporção de cobertura da documentação</span>
+        <section class="ui-card p-6">
+          <h3 class="text-base font-semibold m-0">Distribuição de resultados</h3>
+          <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+            Proporção de cobertura da documentação
+          </span>
 
-          <div v-if="!overview || overview.total_queries === 0" class="empty-box">
+          <div
+            v-if="!overview || overview.total_queries === 0"
+            class="mt-4 rounded-xl border border-dashed border-[#E2E8F0] dark:border-[#26334D] py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]"
+          >
             Nenhuma consulta registrada.
           </div>
 
-          <div v-else class="donut-layout">
-            <svg viewBox="0 0 140 140" class="donut-svg" role="img" aria-label="Distribuição de resultados">
+          <div v-else class="mt-6 flex flex-wrap items-center justify-around gap-6">
+            <svg
+              viewBox="0 0 140 140"
+              class="w-36 h-36 shrink-0"
+              role="img"
+              aria-label="Distribuição de resultados"
+            >
               <circle
                 cx="70"
                 cy="70"
@@ -594,17 +682,26 @@ onMounted(async () => {
               </text>
             </svg>
 
-            <div class="donut-legend">
-              <div class="donut-row">
-                <span class="legend-item"><i class="dot" style="background: var(--primary)"></i> Respondidas</span>
+            <div class="flex-1 min-w-[180px] space-y-3 text-sm">
+              <div class="flex items-center justify-between gap-4">
+                <span class="inline-flex items-center gap-2 text-[#475569] dark:text-[#CBD5E1]">
+                  <i class="w-2.5 h-2.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6] inline-block"></i>
+                  Respondidas
+                </span>
                 <strong class="tabular-nums">{{ answeredRate }}%</strong>
               </div>
-              <div class="donut-row">
-                <span class="legend-item"><i class="dot" style="background: var(--warn)"></i> Sem resposta</span>
+              <div class="flex items-center justify-between gap-4">
+                <span class="inline-flex items-center gap-2 text-[#475569] dark:text-[#CBD5E1]">
+                  <i class="w-2.5 h-2.5 rounded-full bg-[#D97706] dark:bg-[#FBBF24] inline-block"></i>
+                  Sem resposta
+                </span>
                 <strong class="tabular-nums">{{ overview.abstention_rate }}%</strong>
               </div>
-              <div class="donut-row">
-                <span class="legend-item"><i class="dot" style="background: var(--danger)"></i> Erros</span>
+              <div class="flex items-center justify-between gap-4">
+                <span class="inline-flex items-center gap-2 text-[#475569] dark:text-[#CBD5E1]">
+                  <i class="w-2.5 h-2.5 rounded-full bg-[#DC2626] dark:bg-[#F87171] inline-block"></i>
+                  Erros
+                </span>
                 <strong class="tabular-nums">{{ overview.error_rate }}%</strong>
               </div>
             </div>
@@ -612,66 +709,93 @@ onMounted(async () => {
         </section>
 
         <!-- BARRAS HORIZONTAIS: DOCUMENTOS MAIS CITADOS -->
-        <section class="card">
-          <h3 style="margin: 0 0 0.2rem">Documentos mais citados</h3>
-          <span class="field-hint">Fontes com maior volume de referências nas respostas</span>
+        <section class="ui-card p-6">
+          <h3 class="text-base font-semibold m-0">Documentos mais citados</h3>
+          <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+            Fontes com maior volume de referências nas respostas
+          </span>
 
-          <div v-if="topDocs.length === 0" class="empty-box">
+          <div
+            v-if="topDocs.length === 0"
+            class="mt-4 rounded-xl border border-dashed border-[#E2E8F0] dark:border-[#26334D] py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]"
+          >
             Nenhuma citação registrada.
           </div>
 
-          <div v-else class="hbar-list">
-            <div v-for="d in topDocs.slice(0, 7)" :key="`${d.project_slug}_${d.doc_key}`" class="hbar-item">
-              <div class="hbar-meta">
-                <span class="hbar-title">{{ d.title }}</span>
-                <strong class="tabular-nums">{{ d.citations }}</strong>
+          <div v-else class="mt-5 space-y-3.5">
+            <div
+              v-for="d in topDocs.slice(0, 7)"
+              :key="`${d.project_slug}_${d.doc_key}`"
+              class="space-y-1"
+            >
+              <div class="flex items-center justify-between gap-2 text-sm">
+                <span class="font-medium text-[#1B2559] dark:text-[#F8FAFC] truncate">
+                  {{ d.title }}
+                </span>
+                <strong class="tabular-nums text-xs shrink-0">{{ d.citations }}</strong>
               </div>
-              <div class="hbar-track">
+              <div class="h-2 w-full rounded-full bg-[#F1F5F9] dark:bg-[#1E293B] overflow-hidden">
                 <div
-                  class="hbar-fill"
+                  class="h-full rounded-full bg-[#2563EB] dark:bg-[#3B82F6]"
                   :style="{ width: `${Math.max((d.citations / maxDocCitations) * 100, 6)}%` }"
                 ></div>
               </div>
-              <div class="field-hint">{{ d.project_slug }} · {{ d.visibility === "internal" ? "Interno" : "Público" }}</div>
+              <div class="text-[11.5px] text-[#64748B] dark:text-[#94A3B8]">
+                {{ d.project_slug }} · {{ d.visibility === "internal" ? "Interno" : "Público" }}
+              </div>
             </div>
           </div>
         </section>
       </div>
     </template>
 
-    <!-- ABA 2: TEMAS E LACUNAS (UNIFICADO) -->
-    <section v-else-if="activeView === 'insights'" class="card">
-      <div class="chart-header">
+    <!-- ABA 2: TEMAS E LACUNAS -->
+    <section v-else-if="activeView === 'insights'" class="ui-card p-6 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 style="margin: 0">Temas e lacunas</h3>
-          <span class="field-hint">Selecione um termo para filtrar os grupos de dúvidas e identificar lacunas</span>
+          <h3 class="text-base font-semibold m-0">Temas e lacunas</h3>
+          <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+            Selecione um termo para filtrar os grupos de dúvidas e identificar lacunas
+          </span>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap">
-          <label style="font-size: 0.8rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer; color: var(--text-muted)">
-            <input v-model="colorByAbstention" type="checkbox" />
+        <div class="flex items-center gap-3 flex-wrap">
+          <label class="text-xs flex items-center gap-1.5 cursor-pointer text-[#64748B] dark:text-[#94A3B8]">
+            <input v-model="colorByAbstention" type="checkbox" class="rounded border-[#CBD5E1]" />
             Destacar lacunas
           </label>
-          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap">
+          <div class="flex gap-1.5 flex-wrap">
             <button
               type="button"
-              class="btn-ghost btn-sm"
-              :class="{ 'seg-active': segmentSort === 'volume' }"
+              class="ui-btn-ghost ui-btn-sm"
+              :class="
+                segmentSort === 'volume'
+                  ? '!bg-[#EFF6FF] dark:!bg-[#2563EB]/20 !text-[#2563EB] dark:!text-[#60A5FA]'
+                  : ''
+              "
               @click="changeSegmentTab('volume')"
             >
               Frequentes
             </button>
             <button
               type="button"
-              class="btn-ghost btn-sm"
-              :class="{ 'seg-active': segmentSort === 'abstention' }"
+              class="ui-btn-ghost ui-btn-sm"
+              :class="
+                segmentSort === 'abstention'
+                  ? '!bg-[#EFF6FF] dark:!bg-[#2563EB]/20 !text-[#2563EB] dark:!text-[#60A5FA]'
+                  : ''
+              "
               @click="changeSegmentTab('abstention')"
             >
               Lacunas
             </button>
             <button
               type="button"
-              class="btn-ghost btn-sm"
-              :class="{ 'seg-active': segmentSort === 'negative' }"
+              class="ui-btn-ghost ui-btn-sm"
+              :class="
+                segmentSort === 'negative'
+                  ? '!bg-[#EFF6FF] dark:!bg-[#2563EB]/20 !text-[#2563EB] dark:!text-[#60A5FA]'
+                  : ''
+              "
               @click="changeSegmentTab('negative')"
             >
               Negativos
@@ -680,51 +804,72 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Faixa de termos (merge com a lista abaixo) -->
-      <div v-if="words.length > 0" class="terms-strip">
+      <div v-if="words.length > 0" class="flex flex-wrap gap-2">
         <button
           v-for="w in words"
           :key="w.term"
           type="button"
-          class="term-chip"
-          :class="{ selected: filterTerm === w.term }"
+          class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer"
+          :class="
+            filterTerm === w.term
+              ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA]'
+              : 'border-[#E2E8F0] dark:border-[#26334D] bg-white dark:bg-[#151E31] text-[#334155] dark:text-[#CBD5E1] hover:border-[#2563EB]'
+          "
           :style="colorByAbstention ? { borderColor: wordColor(w), color: wordColor(w) } : {}"
           :title="`${w.term}: ${w.frequency}x (${w.abstained_count} sem resposta)`"
           @click="toggleWordFilter(w.term)"
         >
           <span>{{ w.term }}</span>
-          <span class="term-count tabular-nums">{{ w.frequency }}</span>
+          <span class="text-[11px] opacity-70 tabular-nums">{{ w.frequency }}</span>
         </button>
       </div>
 
-      <div v-if="segments.length === 0" class="empty-box">
+      <div
+        v-if="segments.length === 0"
+        class="rounded-xl border border-dashed border-[#E2E8F0] dark:border-[#26334D] py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]"
+      >
         Nenhuma pergunta encontrada para os filtros selecionados.
       </div>
 
-      <div v-else class="segments-list" style="max-height: none; margin-top: 1rem">
-        <div v-for="seg in segments" :key="seg.cluster_id" class="segment-item">
-          <div class="segment-head" @click="toggleCluster(seg.cluster_id)">
+      <div v-else class="space-y-2.5">
+        <div
+          v-for="seg in segments"
+          :key="seg.cluster_id"
+          class="rounded-xl border border-[#E2E8F0] dark:border-[#26334D] bg-[#F8FAFC]/70 dark:bg-[#0B0F1A]/60 p-4"
+        >
+          <div
+            class="flex items-start justify-between gap-3 cursor-pointer"
+            @click="toggleCluster(seg.cluster_id)"
+          >
             <div>
-              <strong>{{ seg.representative_question }}</strong>
-              <div class="field-hint" style="margin-top: 0.15rem">
+              <strong class="text-sm font-semibold text-[#1B2559] dark:text-[#F8FAFC]">
+                {{ seg.representative_question }}
+              </strong>
+              <div class="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
                 {{ seg.top_projects.join(", ") }}
               </div>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0">
-              <span class="badge badge-primary tabular-nums">{{ seg.count }}x</span>
-              <span v-if="seg.abstention_rate > 0" class="badge badge-warn tabular-nums">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="ui-badge ui-badge-primary tabular-nums">{{ seg.count }}x</span>
+              <span v-if="seg.abstention_rate > 0" class="ui-badge ui-badge-warn tabular-nums">
                 {{ seg.abstention_rate }}% lacuna
               </span>
-              <span v-if="seg.negative_feedback_rate > 0" class="badge badge-danger tabular-nums">
+              <span
+                v-if="seg.negative_feedback_rate > 0"
+                class="ui-badge ui-badge-danger tabular-nums"
+              >
                 {{ seg.negative_feedback_rate }}% neg.
               </span>
             </div>
           </div>
 
-          <ul v-if="expandedClusters.has(seg.cluster_id)" class="segment-samples">
+          <ul
+            v-if="expandedClusters.has(seg.cluster_id)"
+            class="mt-3 pl-4 space-y-1 text-xs text-[#475569] dark:text-[#CBD5E1] list-disc"
+          >
             <li v-for="smp in seg.sample_questions" :key="smp.query_id">
               “{{ smp.question }}”
-              <span class="field-hint">
+              <span class="text-[#64748B] dark:text-[#94A3B8]">
                 — {{ smp.project_slug }} · {{ new Date(smp.created_at).toLocaleDateString("pt-BR") }}
               </span>
             </li>
@@ -734,39 +879,51 @@ onMounted(async () => {
     </section>
 
     <!-- ABA 3: HISTÓRICO -->
-    <section v-else class="card">
-      <div class="table-wrap">
-        <table class="table">
+    <section v-else class="ui-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr>
-              <th>Data</th>
-              <th>Projeto</th>
-              <th>Perfil</th>
-              <th>Pergunta</th>
-              <th>Status</th>
-              <th>Provedor</th>
-              <th>Avaliação</th>
+            <tr
+              class="border-b border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#151E31] text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]"
+            >
+              <th class="px-5 py-3">Data</th>
+              <th class="px-5 py-3">Projeto</th>
+              <th class="px-5 py-3">Perfil</th>
+              <th class="px-5 py-3">Pergunta</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3">Provedor</th>
+              <th class="px-5 py-3">Avaliação</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
             <tr v-if="queriesPage.items.length === 0">
-              <td colspan="7" style="color: var(--text-muted)">Nenhuma consulta encontrada.</td>
-            </tr>
-            <tr v-for="q in queriesPage.items" :key="q.id">
-              <td class="field-hint">{{ new Date(q.created_at).toLocaleString("pt-BR") }}</td>
-              <td><code>{{ q.project_slug }}</code></td>
-              <td>{{ q.user_role }}</td>
-              <td style="max-width: 360px">{{ q.question }}</td>
-              <td>
-                <span v-if="q.error_code" class="badge badge-danger">Erro</span>
-                <span v-else-if="q.abstained" class="badge badge-warn">Sem resposta</span>
-                <span v-else class="badge badge-success">Respondida</span>
+              <td colspan="7" class="px-5 py-8 text-center text-[#64748B] dark:text-[#94A3B8]">
+                Nenhuma consulta encontrada.
               </td>
-              <td class="field-hint">{{ q.provider ?? "—" }}</td>
-              <td>
-                <span v-if="q.feedback === 1" class="badge badge-success">Útil</span>
-                <span v-else-if="q.feedback === -1" class="badge badge-danger">Imprecisa</span>
-                <span v-else class="field-hint">—</span>
+            </tr>
+            <tr
+              v-for="q in queriesPage.items"
+              :key="q.id"
+              class="hover:bg-[#F8FAFC]/80 dark:hover:bg-[#151E31]/60 transition"
+            >
+              <td class="px-5 py-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                {{ new Date(q.created_at).toLocaleString("pt-BR") }}
+              </td>
+              <td class="px-5 py-3"><code class="text-xs">{{ q.project_slug }}</code></td>
+              <td class="px-5 py-3">{{ q.user_role }}</td>
+              <td class="px-5 py-3 max-w-sm">{{ q.question }}</td>
+              <td class="px-5 py-3">
+                <span v-if="q.error_code" class="ui-badge ui-badge-danger">Erro</span>
+                <span v-else-if="q.abstained" class="ui-badge ui-badge-warn">Sem resposta</span>
+                <span v-else class="ui-badge ui-badge-success">Respondida</span>
+              </td>
+              <td class="px-5 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                {{ q.provider ?? "—" }}
+              </td>
+              <td class="px-5 py-3">
+                <span v-if="q.feedback === 1" class="ui-badge ui-badge-success">Útil</span>
+                <span v-else-if="q.feedback === -1" class="ui-badge ui-badge-danger">Imprecisa</span>
+                <span v-else class="text-xs text-[#64748B] dark:text-[#94A3B8]">—</span>
               </td>
             </tr>
           </tbody>
@@ -777,270 +934,17 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.filter-panel {
-  padding: 0.9rem 1.1rem;
-  margin-bottom: 1.25rem;
-}
-.filter-primary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-.filter-select {
-  width: auto;
-  min-width: 165px;
-}
-.filter-search {
-  flex: 1;
-  min-width: 180px;
-}
-.filter-advanced {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  margin-top: 0.9rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-}
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-.kpi-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.kpi-label {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-.kpi-val {
-  font-size: 1.75rem;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-.kpi-bar {
-  height: 5px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  overflow: hidden;
-  margin: 0.15rem 0;
-}
-.kpi-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 300ms ease;
-}
-.analytics-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-}
-@media (max-width: 960px) {
-  .analytics-two-col {
-    grid-template-columns: 1fr;
-  }
-}
-.chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-.chart-legend {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  display: inline-block;
-}
-.svg-chart-wrap {
-  position: relative;
-}
-.svg-chart {
-  width: 100%;
-  height: auto;
-  display: block;
-}
 .chart-axis-text {
   font-size: 11px;
   fill: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.chart-bar-group {
-  cursor: pointer;
-}
-.chart-tooltip {
-  margin-top: 0.65rem;
-  display: inline-flex;
-  gap: 0.85rem;
-  align-items: center;
-  padding: 0.4rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  font-size: 0.8rem;
-}
-.donut-layout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  padding: 1rem 0;
-  flex-wrap: wrap;
-}
-.donut-svg {
-  width: 160px;
-  height: 160px;
-  flex-shrink: 0;
 }
 .donut-total {
   font-size: 22px;
   font-weight: 700;
   fill: var(--text);
-  font-variant-numeric: tabular-nums;
 }
 .donut-sub {
   font-size: 11px;
   fill: var(--text-muted);
-}
-.donut-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 170px;
-}
-.donut-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.86rem;
-}
-.hbar-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  margin-top: 1rem;
-}
-.hbar-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.hbar-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-size: 0.85rem;
-}
-.hbar-title {
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hbar-track {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  overflow: hidden;
-}
-.hbar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--primary);
-}
-.empty-box {
-  padding: 2.5rem 1rem;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.88rem;
-}
-.terms-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  padding: 0.85rem;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-.term-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.25rem 0.65rem;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-.term-chip:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-.term-chip.selected {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary);
-  font-weight: 600;
-}
-.term-count {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-.seg-active {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-.segments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  max-height: 380px;
-  overflow-y: auto;
-}
-.segment-item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
-  padding: 0.75rem 0.9rem;
-}
-.segment-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.75rem;
-  cursor: pointer;
-}
-.segment-samples {
-  margin: 0.6rem 0 0;
-  padding-left: 1.15rem;
-  font-size: 0.82rem;
 }
 </style>

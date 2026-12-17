@@ -126,72 +126,95 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="page-container">
-    <div class="page-header">
+  <div class="max-w-7xl mx-auto px-4 lg:px-8 py-7 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 style="margin: 0">Usuários</h2>
-        <p class="page-subtitle">Contas cadastradas e permissões por projeto</p>
+        <h2 class="text-2xl font-bold m-0">Usuários</h2>
+        <p class="text-sm text-[#64748B] dark:text-[#94A3B8] mt-1 mb-0">
+          Contas cadastradas e permissões por projeto
+        </p>
       </div>
-      <button type="button" class="btn" @click="openCreateModal">
+      <button type="button" class="ui-btn" @click="openCreateModal">
         + Nova conta
       </button>
     </div>
 
-    <div v-if="errorMsg" class="alert-error" style="margin-bottom: 1rem">{{ errorMsg }}</div>
-    <div v-if="infoMsg" class="alert-success" style="margin-bottom: 1rem">{{ infoMsg }}</div>
+    <div v-if="errorMsg" class="ui-alert-error">{{ errorMsg }}</div>
+    <div v-if="infoMsg" class="ui-alert-success">{{ infoMsg }}</div>
 
-    <section class="card">
-      <div class="list-toolbar">
+    <section class="ui-card overflow-hidden">
+      <div
+        class="p-4 border-b border-[#E2E8F0] dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-3"
+      >
         <input
           v-model="search"
-          class="input"
-          style="max-width: 300px"
+          class="ui-input max-w-xs"
           placeholder="Buscar por nome ou e-mail..."
         />
-        <span class="field-hint tabular-nums">{{ filteredUsers.length }} conta(s)</span>
+        <span class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8] tabular-nums">
+          {{ filteredUsers.length }} conta(s)
+        </span>
       </div>
 
-      <div class="table-wrap">
-        <table class="table">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr>
-              <th>Usuário</th>
-              <th>Perfil</th>
-              <th>Projetos</th>
-              <th>Status</th>
-              <th></th>
+            <tr
+              class="border-b border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#151E31] text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]"
+            >
+              <th class="px-5 py-3">Usuário</th>
+              <th class="px-5 py-3">Perfil</th>
+              <th class="px-5 py-3">Projetos</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3 text-right">Ações</th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="u in filteredUsers" :key="u.id">
-              <td>
-                <div class="user-cell">
-                  <span class="avatar">{{ initials(u.name) }}</span>
+          <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+            <tr
+              v-for="u in filteredUsers"
+              :key="u.id"
+              class="hover:bg-[#F8FAFC]/80 dark:hover:bg-[#151E31]/60 transition"
+            >
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="w-9 h-9 rounded-full bg-[#EFF6FF] dark:bg-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] text-xs font-bold flex items-center justify-center shrink-0"
+                  >
+                    {{ initials(u.name) }}
+                  </span>
                   <div>
-                    <strong>{{ u.name }}</strong>
-                    <div class="field-hint">{{ u.email }}</div>
+                    <strong class="font-semibold text-[#1B2559] dark:text-[#F8FAFC]">
+                      {{ u.name }}
+                    </strong>
+                    <div class="text-xs text-[#64748B] dark:text-[#94A3B8]">{{ u.email }}</div>
                   </div>
                 </div>
               </td>
-              <td>
+              <td class="px-5 py-3.5">
                 <span
-                  class="badge"
-                  :class="u.role === 'admin' ? 'badge-primary' : u.role === 'suporte' ? 'badge-warn' : ''"
+                  class="ui-badge"
+                  :class="
+                    u.role === 'admin'
+                      ? 'ui-badge-primary'
+                      : u.role === 'suporte'
+                        ? 'ui-badge-warn'
+                        : ''
+                  "
                 >
                   {{ roleLabel(u.role) }}
                 </span>
               </td>
-              <td class="field-hint">
+              <td class="px-5 py-3.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
                 <span v-if="u.role !== 'cliente'">Todos</span>
                 <span v-else>{{ u.project_slugs.join(", ") || "Nenhum" }}</span>
               </td>
-              <td>
-                <span class="badge" :class="u.is_active ? 'badge-success' : 'badge-danger'">
+              <td class="px-5 py-3.5">
+                <span class="ui-badge" :class="u.is_active ? 'ui-badge-success' : 'ui-badge-danger'">
                   {{ u.is_active ? "Ativo" : "Inativo" }}
                 </span>
               </td>
-              <td style="text-align: right">
-                <button type="button" class="btn-ghost btn-sm" @click="startEdit(u)">
+              <td class="px-5 py-3.5 text-right">
+                <button type="button" class="ui-btn-ghost ui-btn-sm" @click="startEdit(u)">
                   Editar
                 </button>
               </td>
@@ -202,37 +225,45 @@ onMounted(async () => {
     </section>
 
     <!-- MODAL CARD DE CADASTRO / EDIÇÃO DE USUÁRIO -->
-    <div v-if="showModal" class="modal-backdrop" @click.self="showModal = false">
-      <form class="modal-card" @submit.prevent="saveUser">
-        <div class="modal-header">
+    <div v-if="showModal" class="ui-modal-backdrop" @click.self="showModal = false">
+      <form class="ui-modal-card" @submit.prevent="saveUser">
+        <div
+          class="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-[#E2E8F0] dark:border-[#1E293B]"
+        >
           <div>
-            <h3 style="margin: 0">{{ editingUser ? "Editar conta" : "Nova conta" }}</h3>
-            <span class="field-hint">
+            <h3 class="text-lg font-semibold m-0">{{ editingUser ? "Editar conta" : "Nova conta" }}</h3>
+            <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">
               {{ editingUser ? editingUser.email : "Defina os dados e o nível de acesso" }}
             </span>
           </div>
-          <button type="button" class="btn-ghost btn-sm" @click="showModal = false">
+          <button type="button" class="ui-btn-ghost ui-btn-sm" @click="showModal = false">
             Fechar
           </button>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.95rem">
-          <label class="lbl">
+        <div class="space-y-4">
+          <label class="ui-label">
             Nome
-            <input v-model="formName" class="input" placeholder="Nome completo" required autofocus />
+            <input v-model="formName" class="ui-input" placeholder="Nome completo" required autofocus />
           </label>
 
-          <label v-if="!editingUser" class="lbl">
+          <label v-if="!editingUser" class="ui-label">
             E-mail
-            <input v-model="formEmail" type="email" class="input" placeholder="nome@empresa.com" required />
+            <input
+              v-model="formEmail"
+              type="email"
+              class="ui-input"
+              placeholder="nome@empresa.com"
+              required
+            />
           </label>
 
-          <label class="lbl">
+          <label class="ui-label">
             {{ editingUser ? "Nova senha" : "Senha" }}
             <input
               v-model="formPassword"
               type="password"
-              class="input"
+              class="ui-input"
               :required="!editingUser"
               minlength="10"
               maxlength="72"
@@ -240,60 +271,81 @@ onMounted(async () => {
             />
           </label>
 
-          <div v-if="auth.isAdmin" class="lbl">
+          <div v-if="auth.isAdmin" class="ui-label">
             <span>Perfil de acesso</span>
-            <div class="choice-grid">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
-                class="choice-card"
-                :class="{ selected: formRole === 'cliente' }"
+                class="rounded-xl border p-3 text-left transition cursor-pointer"
+                :class="
+                  formRole === 'cliente'
+                    ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/20'
+                    : 'border-[#E2E8F0] dark:border-[#26334D] bg-white dark:bg-[#151E31] hover:border-[#CBD5E1]'
+                "
                 @click="formRole = 'cliente'"
               >
-                <strong>Cliente</strong>
-                <span>Projetos vinculados</span>
+                <strong class="block text-sm text-[#1B2559] dark:text-[#F8FAFC]">Cliente</strong>
+                <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">Projetos vinculados</span>
               </button>
               <button
                 type="button"
-                class="choice-card"
-                :class="{ selected: formRole === 'suporte' }"
+                class="rounded-xl border p-3 text-left transition cursor-pointer"
+                :class="
+                  formRole === 'suporte'
+                    ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/20'
+                    : 'border-[#E2E8F0] dark:border-[#26334D] bg-white dark:bg-[#151E31] hover:border-[#CBD5E1]'
+                "
                 @click="formRole = 'suporte'"
               >
-                <strong>Suporte</strong>
-                <span>Chat técnico e analytics</span>
+                <strong class="block text-sm text-[#1B2559] dark:text-[#F8FAFC]">Suporte</strong>
+                <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">Chat técnico e analytics</span>
               </button>
               <button
                 type="button"
-                class="choice-card"
-                :class="{ selected: formRole === 'admin' }"
+                class="rounded-xl border p-3 text-left transition cursor-pointer"
+                :class="
+                  formRole === 'admin'
+                    ? 'border-[#2563EB] bg-[#EFF6FF] dark:bg-[#2563EB]/20'
+                    : 'border-[#E2E8F0] dark:border-[#26334D] bg-white dark:bg-[#151E31] hover:border-[#CBD5E1]'
+                "
                 @click="formRole = 'admin'"
               >
-                <strong>Admin</strong>
-                <span>Acesso total</span>
+                <strong class="block text-sm text-[#1B2559] dark:text-[#F8FAFC]">Admin</strong>
+                <span class="text-xs text-[#64748B] dark:text-[#94A3B8]">Acesso total</span>
               </button>
             </div>
           </div>
 
-          <label v-if="editingUser" class="check-inline">
-            <input v-model="formActive" type="checkbox" />
+          <label
+            v-if="editingUser"
+            class="flex items-center gap-2 text-sm text-[#334155] dark:text-[#CBD5E1] cursor-pointer"
+          >
+            <input v-model="formActive" type="checkbox" class="rounded border-[#CBD5E1]" />
             Conta ativa
           </label>
 
-          <div v-if="formRole === 'cliente'" class="lbl">
+          <div v-if="formRole === 'cliente'" class="ui-label">
             <span>Projetos vinculados</span>
-            <div class="proj-checks">
-              <label v-for="p in projects" :key="p.slug" class="check-inline">
-                <input v-model="formProjects" type="checkbox" :value="p.slug" />
+            <div
+              class="flex flex-col gap-2 p-3 rounded-xl border border-[#E2E8F0] dark:border-[#26334D] bg-[#F8FAFC] dark:bg-[#0B0F1A]"
+            >
+              <label
+                v-for="p in projects"
+                :key="p.slug"
+                class="flex items-center gap-2 text-sm font-normal cursor-pointer"
+              >
+                <input v-model="formProjects" type="checkbox" :value="p.slug" class="rounded border-[#CBD5E1]" />
                 <span>{{ p.name }}</span>
               </label>
             </div>
           </div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.35rem">
-          <button type="button" class="btn-ghost" @click="showModal = false">
+        <div class="flex justify-end gap-2.5 mt-6 pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+          <button type="button" class="ui-btn-ghost" @click="showModal = false">
             Cancelar
           </button>
-          <button type="submit" class="btn">
+          <button type="submit" class="ui-btn">
             {{ editingUser ? "Salvar alterações" : "Criar conta" }}
           </button>
         </div>
@@ -301,36 +353,3 @@ onMounted(async () => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.list-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-.user-cell {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-}
-.check-inline {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.86rem;
-  font-weight: 400;
-  cursor: pointer;
-}
-.proj-checks {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-}
-</style>
